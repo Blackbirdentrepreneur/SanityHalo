@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-safari/
+safari/**/xcuserdata/
+safari/**/build/
+*.zip
+.DS_Store
+.env
+server/state/
+server/out/
+server/**/__pycache__/
+server/.pytest_cache/
+tests/e2e/screenshots/
+Claude outputs/
+/*.pdf
+server/.venv/

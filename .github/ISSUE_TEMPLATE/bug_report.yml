@@ -1,0 +1,53 @@
+name: Bug report
+description: Something didn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste real personal data** (card numbers, passwords, keys, emails, private documents). Use test values like 4111 1111 1111 1111. If this is a security problem, use the private report on the Security tab instead.
+  - type: input
+    id: version
+    attributes:
+      label: Black Swan version
+      description: Settings → bottom of the side panel
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Website
+      placeholder: chatgpt.com
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What were you doing?
+      options:
+        - Typing or pasting on an AI site
+        - Attaching a file on an AI site
+        - Policy verdict or the page bar
+        - Hidden AI scripts / what's watching you
+        - Settings or popup
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic report
+      description: Settings → Privacy → Copy diagnostic report, then paste here. It contains no typed text or file contents.
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and computer
+      placeholder: Chrome 131 on macOS 15

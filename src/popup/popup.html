@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sanity Shield</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      /* The popup scrolls inside #root rather than as a page: Safari's popover scrolls the page itself
+         unevenly, and an inner scroller is smooth in both Safari and Chrome. 600px is Chrome's popup limit. */
+      html, body { overflow: hidden; }
+      #root { max-height: 600px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

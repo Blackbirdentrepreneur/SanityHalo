@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "note": "Keyword rules for policy verdicts. Used by both the extension (auto-scan) and the server crawler (reviewed list), so the two always agree. Patterns are case-insensitive regular expressions. {NAME} expands to the macro of that name. A sentence is flagged for a category when, for every group in 'all', at least one pattern matches, and no 'none' pattern matches. Categories are tried in order; a sentence gets the first category that fits.",
+  "macros": {
+    "AI": "(?:artificial intelligence|machine[- ]learning|generative AI|gen ?AI|\\bA\\.?I\\b|large language models?|\\bLLMs?\\b|neural networks?|foundation models?|AI models?)",
+    "NEG": "(?:\\bdo not\\b|\\bdoes not\\b|\\bdon't\\b|\\bdoesn't\\b|\\bwill not\\b|\\bwon't\\b|\\bnever\\b|\\bnot\\b|\\bno longer\\b)",
+    "USERDATA": "(?:\\b(?:your|user|users'?|customer|customers'?|member|members'?|personal|account|individual)\\b.{0,40}\\b(?:content|data|information|inputs?|posts?|messages?|works?|uploads?|prompts?|conversations?|chats?|writing|files?|documents?|activity)\\b|\\buser[- ]generated content\\b|\\b(?:content|data|information|documents?|files?|writing|works?|messages?|posts?|inputs?|prompts?|conversations?|text)\\b (?:that |which )?you (?:post|share|upload|provide|submit|create|write|enter|type|send))"
+  },
+  "categories": [
+    {
+      "id": "opt_out",
+      "all": [
+        [
+          "\\bopt[- ]?out\\b",
+          "\\bturn (?:it |this )?off\\b",
+          "\\bdisable\\b",
+          "\\bobject to\\b",
+          "\\bwithdraw (?:your )?consent\\b",
+          "\\bchoose not to\\b",
+          "\\bopt[- ]?in\\b",
+          "\\bmanage (?:the use of )?(?:your|how)\\b",
+          "\\bcontrol (?:whether|how|the use)\\b",
+          "\\bchoose whether\\b",
+          "\\b(?:privacy|AI) (?:controls?|settings?)\\b.{0,40}\\btrain",
+          "\\btrain.{0,60}\\b(?:privacy|AI) (?:controls?|settings?)\\b"
+        ],
+        [
+          "{AI}",
+          "\\btrain(?:s|ed|ing)?\\b.{0,30}\\bmodels?\\b"
+        ]
+      ],
+      "none": []
+    },
+    {
+      "id": "trains_ai",
+      "all": [
+        [
+          "\\btrain(?:s|ed|ing)?\\b",
+          "\\bimprov(?:e|es|ing)\\b.{0,50}\\b(?:models?|{AI})",
+          "\\bdevelop(?:s|ing)?\\b.{0,50}\\b(?:models?|{AI})",
+          "\\bfine[- ]?tun(?:e|es|ed|ing)\\b"
+        ],
+        [
+          "{AI}",
+          "\\bmodels?\\b"
+        ],
+        [
+          "{USERDATA}"
+        ]
+      ],
+      "none": [
+        "{NEG}.{0,60}\\b(?:train|use (?:your|user|customer))",
+        "\\bthird[- ]party\\b.{0,60}\\b(?:may not|cannot|are not (?:permitted|allowed))\\b"
+      ]
+    },
+    {
+      "id": "shares_ai",
+      "all": [
+        [
+          "\\b(?:share|shares|shared|sharing|disclose|discloses|disclosed|provide|provides|provided|transfer|transfers|transferred|send|sends|sent|make available|process(?:ed)? by)\\b"
+        ],
+        [
+          "\\bOpenAI\\b",
+          "\\bAnthropic\\b",
+          "\\bGemini\\b",
+          "\\bMistral\\b",
+          "\\bCohere\\b",
+          "\\bAzure OpenAI\\b",
+          "\\b(?:third[- ]party|external|outside)\\b.{0,30}{AI}.{0,30}\\b(?:providers?|partners?|vendors?|services?|companies|models?)\\b",
+          "{AI}.{0,15}\\b(?:providers?|partners?|vendors?|companies)\\b",
+          "\\b(?:Google|Meta|Microsoft|Amazon)\\b.{0,30}\\b(?:AI|Gemini|Llama|Copilot|Bedrock|models?|LLMs?)\\b"
+        ]
+      ],
+      "none": [
+        "{NEG}.{0,40}\\b(?:share|sell|disclose|provide|transfer|send)"
+      ]
+    },
+    {
+      "id": "ai_features",
+      "all": [
+        [
+          "{AI}",
+          "\\bAI[- ](?:powered|features?|tools?|assistants?|systems?|technolog(?:y|ies))\\b",
+          "\\bchatbots?\\b",
+          "\\bautomated decision[- ]making\\b"
+        ],
+        [
+          "\\b(?:use|uses|using|used|process|processes|processing|analy[sz]e|analy[sz]es|analy[sz]ing|generate|generates|power|powers|powered|offer|offers|provide|provides|feature|features|personali[sz]e|recommend|summari[sz]e)\\b"
+        ]
+      ],
+      "none": [
+        "{NEG}.{0,40}\\b(?:use|process|analy)"
+      ]
+    },
+    {
+      "id": "mentions_ai",
+      "all": [
+        [
+          "{AI}",
+          "\\bAI[- ](?:powered|features?|tools?|assistants?)\\b"
+        ]
+      ],
+      "none": []
+    }
+  ],
+  "providerNames": [
+    "OpenAI",
+    "Anthropic",
+    "Google",
+    "Gemini",
+    "Meta",
+    "Llama",
+    "Microsoft",
+    "Copilot",
+    "Mistral",
+    "Cohere",
+    "Amazon",
+    "Bedrock"
+  ]
+}

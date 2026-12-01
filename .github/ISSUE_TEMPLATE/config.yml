@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/Blackbirdentrepreneur/Sanity-Shield/security/advisories/new
+    about: Please don't report security problems in public issues.
+  - name: A site's policy verdict is wrong (for companies)
+    url: mailto:hello@black-bird.cc?subject=Black%20Swan%20verdict%20correction
+    about: Ask for a review of a verdict about your site.

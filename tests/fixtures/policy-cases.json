@@ -1,0 +1,73 @@
+{
+  "note": "Shared by tests/policy.test.ts (extension) and server/tests/test_rules.py (crawler) so both apply the rules the same way.",
+  "cases": [
+    [
+      "We may use the content you post, such as articles and comments, to train our artificial intelligence models.",
+      "trains_ai"
+    ],
+    [
+      "Your inputs and outputs may be used to improve and develop our AI models.",
+      "trains_ai"
+    ],
+    [
+      "We do not use your content to train our AI models.",
+      "mentions_ai"
+    ],
+    [
+      "We share certain personal information with third-party AI providers such as OpenAI to power writing suggestions.",
+      "shares_ai"
+    ],
+    [
+      "Our service providers, including Anthropic, may process the data you provide.",
+      "shares_ai"
+    ],
+    [
+      "We use machine learning to personalize the recommendations you see.",
+      "ai_features"
+    ],
+    [
+      "You can opt out of having your data used to train generative AI models in your settings.",
+      "opt_out"
+    ],
+    [
+      "We share your email address with our payment processor.",
+      null
+    ],
+    [
+      "Google Analytics helps us understand how visitors use the site.",
+      null
+    ],
+    [
+      "We will never sell your data or share it with AI companies.",
+      "mentions_ai"
+    ],
+    [
+      "You can manage the use of your data for training AI to improve our Service in the privacy controls page under your privacy settings.",
+      "opt_out"
+    ],
+    [
+      "For Service improvement (including analytics and machine learning): We may analyze your activity, content, media uploads and related data in your account to provide and customize the Service, including generating and storing that data as Memories, and to train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service.",
+      "trains_ai"
+    ],
+    [
+      "You can contact our Data Protection Officer at privacy@x.ai",
+      null
+    ],
+    [
+      "To appeal a decision, please send your request to dsar@openai.com.",
+      null
+    ],
+    [
+      "You may appeal our decision via https://x.ai/privacy-portal/.",
+      null
+    ],
+    [
+      "In the UK: Lionheart Squared Limited, FAO x.ai, 17 Glasshouse Studios, Hampshire, United Kingdom",
+      null
+    ],
+    [
+      "We share certain personal information with third-party AI providers such as OpenAI to provide our chat feature.",
+      "shares_ai"
+    ]
+  ]
+}
