@@ -123,7 +123,7 @@ html[data-theme="dark"] .switch[aria-checked="true"] { background: var(--yellow)
 .setting:first-child { border-top: 0; padding-top: 0; }
 .setting .label { font-weight: 900; }
 
-input[type="text"], input[type="search"], textarea, select {
+input[type="text"], input[type="search"], input[type="email"], input[type="password"], textarea, select {
   font: inherit; font-weight: 700; color: inherit; width: 100%; background: var(--card);
   border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px;
 }

@@ -108,7 +108,7 @@ export function Popup() {
           <div className="row" style={{ gap: 8 }}>
             <Mark inv />
             <span style={{ fontSize: 18, fontWeight: 900 }}>Shield</span>
-            {settings.member && <span className="pill pro">Member</span>}
+            {settings.member && <span className="pill pro">Pro</span>}
           </div>
           <button className="btn btn-link" onClick={() => openOptions()}>
             Settings

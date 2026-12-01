@@ -7,7 +7,7 @@ Sanity Shield can read the pages you visit, so security reports get top priority
 Please report security problems privately, not in a public issue:
 
 - Use GitHub's **Report a vulnerability** button on this repository's Security tab, or
-- email **security@black-bird.cc** with "Sanity Shield security" in the subject.
+- email **hello@sanityquery.com** with "Sanity Shield security" in the subject.
 
 Include the Sanity Shield version (Settings, bottom of the side panel), your browser and version, and the steps to reproduce. Please don't include anyone's real personal data; test card numbers like 4111 1111 1111 1111 are fine.
 
@@ -26,4 +26,4 @@ Especially:
 
 - Content scripts (`src/content/`) make no network requests; the build fails if they contain a network API.
 - Typed text and file contents are never put in a message, a log or storage.
-- The background worker only downloads the two lists, opens the current site's own policy pages (no cookies) and, for members, a membership check that sends only a licence id.
+- The background worker only downloads the two lists, opens the current site's own policy pages (no cookies) and, for writers signed in to Sanity, a check of their plan that carries only their account session.

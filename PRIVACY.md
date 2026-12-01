@@ -18,15 +18,15 @@ When you attach a file on an AI site (by choosing it, dropping it or pasting it)
 
 ## What Sanity Shield stores on your device
 
-Your settings, private words, sites where you allowed a widget, cached policy verdicts, monthly catch counts, and, if you're a member using policy change alerts, the list of reviewed sites you've visited. All of it is in your browser's extension storage and never leaves it. Removing the extension deletes it.
+Your settings, private words, sites where you allowed a widget, cached policy verdicts, monthly catch counts, and, if you're on Sanity Pro and use policy change alerts, the list of reviewed sites you've visited. If you sign in with your Sanity account, it also keeps that sign-in's session (never your password) and the last plan and XP Sanity reported. All of it is in your browser's extension storage and never leaves it. Removing the extension deletes it.
 
 ## What Sanity Shield downloads
 
 The background part of Sanity Shield makes only these requests:
 
-1. **The AI-script blocklist** and, for members, **the reviewed policy list**, about once a day. Each is downloaded whole, with no cookies, so the server never learns which sites you visit. A member's download carries only a licence id, to check membership.
-2. **A membership check**, for members, through the payment service. It sends only a licence id, never anything you typed or browsed.
-3. **Auto-check of a site's policy**, only if you turn Sanity Shield on for all sites. For each site you visit (for members, each site that isn't on the reviewed list), Sanity Shield opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Sanity Shield first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
+1. **The AI-script blocklist** and, for Sanity Pro, **the reviewed policy list**, about once a day. Each is downloaded whole, with no cookies, so the server never learns which sites you visit.
+2. **Your Sanity plan**, only if you sign in with your Sanity account in Settings → Sanity Pro. Your email and password go to Sanity's sign-in once; after that, about once a day, Shield asks Sanity for your plan and XP using the session. These requests carry only your account session, never anything you typed or browsed.
+3. **Auto-check of a site's policy**, only if you turn Sanity Shield on for all sites. For each site you visit (for Sanity Pro, each site that isn't on the reviewed list), Sanity Shield opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Sanity Shield first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
 
 ## Access to sites
 
@@ -44,10 +44,10 @@ No analytics, no telemetry, no advertising, no AI. If anonymous usage stats are 
 
 Sanity Shield can only act before text leaves your browser. It can't follow text once a site's server has it, and it can't stop another installed extension from reading a page (it can show you which ones are able to).
 
-## Membership
+## Sanity Pro
 
-Everything that runs on your device is free. Membership pays for the human-reviewed policy list and policy change alerts. Payment is handled by a payment service; Sanity Shield only learns whether this install's licence is active. Membership is never connected to anything you type or the sites you visit.
+Everything that runs on your device is free, manuscripts included. Sanity's Pro plan (sanityquery.com) also unlocks the human-reviewed policy list and policy change alerts. Signing in is optional, and your plan is never connected to anything you type or the sites you visit. Signing out deletes the session from this device.
 
 ## Contact
 
-hello@black-bird.cc
+hello@sanityquery.com

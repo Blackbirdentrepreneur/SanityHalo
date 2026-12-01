@@ -24,7 +24,11 @@ export type Message =
   // the confirm window
   | { type: "humanChallenge"; id: string } // -> { challenge, credentialId, reason, what } | undefined
   | { type: "humanAssertion"; id: string; assertion: Assertion } // -> { ok }
-  | { type: "humanCancel"; id: string };
+  | { type: "humanCancel"; id: string }
+  // Sanity Pro (Settings pages only): the account's plan decides the Pro features.
+  | { type: "sanityAccount"; refresh?: boolean } // -> AccountStatus
+  | { type: "sanitySignIn"; email: string; password: string } // -> AccountStatus
+  | { type: "sanitySignOut" };
 
 export interface TabState {
   report?: PageReport;

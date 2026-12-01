@@ -10,7 +10,6 @@ import { ALL_SITES } from "../shared/access";
 import { b64url } from "../shared/human";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
-import { PRICE_MONTHLY, PRICE_YEARLY } from "../shared/config";
 
 type Section = "welcome" | "protection" | "manuscripts" | "words" | "sites" | "blocking" | "policies" | "alerts" | "appearance" | "plan" | "privacy";
 
@@ -23,7 +22,7 @@ const NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "policies", label: "Policy verdicts" },
   { id: "alerts", label: "Policy alerts", member: true },
   { id: "appearance", label: "Appearance" },
-  { id: "plan", label: "Membership" },
+  { id: "plan", label: "Sanity Pro" },
   { id: "privacy", label: "Privacy" },
 ];
 
@@ -55,9 +54,9 @@ function MemberGate({ settings, children, text }: { settings: Settings; children
   if (settings.member) return <>{children}</>;
   return (
     <div className="card tinted row between">
-      <p className="small">{text ?? "This is part of Shield membership."}</p>
+      <p className="small">{text ?? "This comes with Sanity Pro."}</p>
       <a className="btn btn-primary btn-sm" href="#plan">
-        See membership
+        See Sanity Pro
       </a>
     </div>
   );
@@ -648,10 +647,10 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
     >
       <AllSitesStatus />
       <section className="card">
-        <Setting label="Show policy verdicts" help="Shield reads each site's terms and privacy policy and tells you what they say about AI. Members also get human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit.">
+        <Setting label="Show policy verdicts" help="Shield reads each site's terms and privacy policy and tells you what they say about AI. Sanity Pro also gets human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit.">
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />
         </Setting>
-        <Setting label="Auto-check sites" help="For every site you visit (members: every site not on the reviewed list), Shield opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
+        <Setting label="Auto-check sites" help="For every site you visit (Sanity Pro: every site not on the reviewed list), Shield opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
           <Switch label="Auto-check other sites" checked={s.autoScan} disabled={!s.policyVerdicts} onChange={(v) => update({ autoScan: v })} />
         </Setting>
         <Setting
@@ -689,7 +688,7 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
   }, [alerts]);
   return (
     <Page title="Policy alerts" intro="When a reviewed site you've visited changes its policy, Shield tells you and shows the new clauses.">
-      <MemberGate settings={s} text="Policy change alerts come with membership: when a site on the human-reviewed list changes its policy, you're told what changed.">
+      <MemberGate settings={s} text="Policy change alerts come with Sanity Pro: when a site on the human-reviewed list changes its policy, you're told what changed.">
         <section className="card">
           <Setting label="Alert me about policy changes" help={`Shield keeps the list of reviewed sites you've visited on this device only (${Object.keys(visited).length} so far). It never leaves.`}>
             <Switch label="Alert me about policy changes" checked={s.changeAlerts} onChange={(v) => update({ changeAlerts: v })} />
@@ -718,10 +717,103 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
   );
 }
 
-function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
+/**
+ * Sign in with the Sanity account. Only the background worker talks to Sanity: this page sends it the email
+ * and password once, and shows the plan and XP it reports back.
+ */
+function SanityAccount({ pro }: { pro: boolean }) {
+  type Status = { configured: boolean; email?: string; plan?: "pro" | "free"; xp?: number | null; checkedAt?: number; problem?: string };
+  const [status, setStatus] = useState<Status | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void chrome.runtime.sendMessage({ type: "sanityAccount", refresh: true }).then((r: Status) => setStatus(r ?? { configured: false }));
+  }, []);
+
+  const signIn = async () => {
+    setBusy(true);
+    const r = (await chrome.runtime.sendMessage({ type: "sanitySignIn", email, password })) as Status;
+    setPassword("");
+    setStatus(r);
+    setBusy(false);
+  };
+  const signOut = async () => {
+    await chrome.runtime.sendMessage({ type: "sanitySignOut" });
+    setStatus({ configured: true });
+  };
+  const refresh = async () => {
+    setBusy(true);
+    setStatus((await chrome.runtime.sendMessage({ type: "sanityAccount", refresh: true })) as Status);
+    setBusy(false);
+  };
+
+  if (!status) return null;
+  if (!status.configured) {
+    return (
+      <section className="card">
+        <p className="small muted">This build of Shield isn't connected to Sanity yet, so it can't check a Pro plan.</p>
+      </section>
+    );
+  }
+  if (!status.email) {
+    return (
+      <section className="card stack">
+        <h2>Sign in with your Sanity account</h2>
+        <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
+        <input type="password" placeholder="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
+        <div className="row between wrap">
+          <a className="btn btn-link small" href="https://sanityquery.com/pricing" target="_blank" rel="noreferrer">
+            No account? Sign up at sanityquery.com
+          </a>
+          <button className="btn btn-primary" disabled={busy || !email.trim() || !password} onClick={() => void signIn()}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </div>
+        {status.problem && <p className="small" style={{ color: "var(--red-ink)", fontWeight: 800 }}>{status.problem}</p>}
+        <p className="small muted">
+          Your password goes only to Sanity's sign-in, once. Shield then keeps a session on this device and asks Sanity for your plan about once a
+          day: never anything you type, never the sites you visit.
+        </p>
+      </section>
+    );
+  }
+  return (
+    <section className="card stack">
+      <div className="row between wrap">
+        <div>
+          <h2>{pro ? "You're on Sanity Pro" : "You're on Sanity Free"}</h2>
+          <p className="small muted">
+            Signed in as {status.email}
+            {typeof status.xp === "number" ? ` · ${status.xp} XP` : ""}
+            {status.checkedAt ? ` · checked ${formatDate(new Date(status.checkedAt).toISOString())}` : ""}
+          </p>
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          {!pro && (
+            <a className="btn btn-primary btn-sm" href="https://sanityquery.com/pricing" target="_blank" rel="noreferrer">
+              Get Sanity Pro
+            </a>
+          )}
+          <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => void refresh()}>
+            {busy ? "Checking…" : "Check again"}
+          </button>
+          <button className="btn btn-link small" onClick={() => void signOut()}>
+            Sign out
+          </button>
+        </div>
+      </div>
+      {status.problem && <p className="small muted">{status.problem}</p>}
+    </section>
+  );
+}
+
+function Plan({ s }: { s: Settings }) {
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
   const rows: [string, string, string][] = [
     ["Checks for personal, financial and secret data when you type, paste or upload on AI sites", "Yes", "Yes"],
+    ["Manuscript protection, as many manuscripts as you like", "Yes", "Yes"],
     ["Warn, block and redact modes, site rules and private words", "Yes", "Yes"],
     ["Blocking hidden AI chat and recording scripts, and the per-site report", "Yes", "Yes"],
     ["Automatic policy reading on every site you visit, with quotes", "Yes", "Yes"],
@@ -731,16 +823,17 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
   const months = Object.entries(stats.months).sort().reverse().slice(0, 6);
   return (
     <Page
-      title="Membership"
-      intro={`Everything that protects you on this device is free. Membership (${PRICE_YEARLY}, or ${PRICE_MONTHLY}) pays for the people who review site policies by hand and keep Shield working when AI sites change.`}
+      title="Sanity Pro"
+      intro="Everything that protects you on this device is free. If you're on Sanity's Pro plan, sign in here and Shield adds the human-reviewed policy list and policy change alerts."
     >
+      <SanityAccount pro={s.member} />
       <section className="card">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
           <thead>
             <tr style={{ textAlign: "left" }}>
               <th style={{ padding: "6px 0" }}>What you get</th>
-              <th>Free</th>
-              <th>Member</th>
+              <th style={{ paddingRight: 16 }}>Free</th>
+              <th>Sanity Pro</th>
             </tr>
           </thead>
           <tbody>
@@ -754,20 +847,10 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
           </tbody>
         </table>
       </section>
-      <section className="card">
-        <Setting label={s.member ? "You're a member" : "Become a member"} help={`${PRICE_YEARLY}, or ${PRICE_MONTHLY}. Paying sends only a licence id to check membership: never anything you type, never the sites you visit.`}>
-          <button className="btn btn-primary btn-sm" disabled title="Payments aren't connected yet">
-            Join: coming soon
-          </button>
-        </Setting>
-        <Setting label="Membership test switch" help="For testing until payments are connected. Turns on the reviewed list and policy alerts on this device.">
-          <Switch label="Membership test switch" checked={s.member} onChange={(v) => update({ member: v })} />
-        </Setting>
-        <p className="small muted" style={{ marginTop: 10 }}>
-          Shield is open source. Developers can build it themselves for free; the official version in the Chrome Web Store is the one we sign and
-          keep updated.
-        </p>
-      </section>
+      <p className="small muted">
+        Shield is open source. Developers can build it themselves for free; the official version in the Chrome Web Store is the one we sign and keep
+        updated.
+      </p>
       <section className="card stack">
         <h2>Shield caught</h2>
         {months.length === 0 ? (
@@ -843,11 +926,12 @@ function Privacy() {
           file reading) runs on this device.
         </p>
         <p>
-          <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and, for members, the reviewed policy list. Both are
-          downloaded whole, so nobody learns which sites you visit. Members' downloads carry only a licence id, to check membership.
+          <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and, for Sanity Pro, the reviewed policy list. Both
+          are downloaded whole, so nobody learns which sites you visit. If you sign in with your Sanity account, the worker also asks Sanity for your
+          plan about once a day: that carries only your account session.
         </p>
         <p>
-          <strong>Auto-check:</strong> for each site you visit (members: each site not on the reviewed list), Shield opens that site's own policy pages, without your cookies. You're
+          <strong>Auto-check:</strong> for each site you visit (Sanity Pro: each site not on the reviewed list), Shield opens that site's own policy pages, without your cookies. You're
           already on that site, so this tells it nothing new.
         </p>
         <p>
@@ -894,7 +978,7 @@ export function Options() {
     policies: <Policies s={s} update={update} />,
     alerts: <Alerts s={s} update={update} />,
     appearance: <Appearance s={s} update={update} />,
-    plan: <Plan s={s} update={update} />,
+    plan: <Plan s={s} />,
     privacy: <Privacy />,
   };
   return (
@@ -903,12 +987,12 @@ export function Options() {
         <a href="#welcome" className="row brand">
           <Mark size={30} inv />
           <span>Shield</span>
-          {s.member && <span className="pill pro">Member</span>}
+          {s.member && <span className="pill pro">Pro</span>}
         </a>
         {NAV.map((n) => (
           <a key={n.id} href={`#${n.id}`} className="nav-item" aria-current={section === n.id ? "page" : undefined}>
             {n.label}
-            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.member && !s.member ? <span className="nav-pro">Members</span> : null}
+            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.member && !s.member ? <span className="nav-pro">Pro</span> : null}
           </a>
         ))}
         <p className="muted small side-foot">

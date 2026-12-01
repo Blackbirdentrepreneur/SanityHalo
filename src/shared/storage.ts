@@ -17,6 +17,8 @@ export const KEYS = {
   listsUpdatedAt: "listsUpdatedAt",
   barShown: "pageBarShown", // Record<site, signature of the verdict the bar was shown for>
   barMuted: "pageBarMuted", // Record<site, true>
+  sanitySession: "sanitySession", // the Sanity account session (background only)
+  sanityStatus: "sanityStatus", // last known plan and XP, for Settings
   humanKey: "humanKey", // HumanKey: the Touch ID passkey's public key (Chrome)
 } as const;
 

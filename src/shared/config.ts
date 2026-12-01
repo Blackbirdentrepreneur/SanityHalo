@@ -9,9 +9,6 @@ export const LIST_FILES = {
   blocklist: `${LIST_BASE_URL}/blocklist.json`,
 } as const;
 
-/** Membership prices, shown in settings. Payments aren't wired up yet: see src/background/licence.ts. */
-export const PRICE_YEARLY = "$12 a year";
-export const PRICE_MONTHLY = "$1.49 a month";
 
 export const LIST_REFRESH_MINUTES = 24 * 60;
 export const AUTO_VERDICT_TTL_DAYS = 7;

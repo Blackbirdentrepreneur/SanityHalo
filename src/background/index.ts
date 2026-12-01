@@ -17,7 +17,7 @@ import { forgetAttempt, isReadingTab, needsTabRead, readingTabDone, readPolicies
 import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 import { recordError } from "../shared/diagnostics";
-import { membership } from "./licence";
+import { accountStatus, checkAccount, membership, signIn, signOut } from "./licence";
 import { answer as humanAnswer, cancel as humanCancel, challengeFor, humanCheck } from "./human";
 import { weakens } from "../shared/human";
 
@@ -271,6 +271,8 @@ async function countCatch(groups: string[]): Promise<void> {
 // ------------------------------------------------------------ lifecycle
 
 async function refreshAll(): Promise<void> {
+  // Sanity Pro: confirm the plan first, so the reviewed list follows it.
+  await checkAccount().catch(() => undefined);
   const { next } = await refreshLists(await membership());
   const settings = await getSettings();
   await applyRules(await getBlocklist(), settings);
@@ -291,7 +293,7 @@ chrome.runtime.onInstalled.addListener((details) => {
   void setup().then(() => refreshAll());
   if (details.reason === "install") void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#welcome") });
 });
-chrome.runtime.onStartup.addListener(() => void setup());
+chrome.runtime.onStartup.addListener(() => void setup().then(() => checkAccount()).catch(() => undefined));
 chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === "refresh-lists") void refreshAll();
 });
@@ -460,10 +462,21 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
     // ---- human check. Only Shield's own pages may change settings or save a passkey.
     case "updateSettings": {
       if (!fromOwnPage(sender)) return { ok: false };
+      // Pro comes from the Sanity account (licence.ts), never from a settings page.
+      const { member: _member, ...patch } = msg.patch;
+      msg.patch = patch;
       const what = weakens(await getSettings(), msg.patch);
       if (what && !(await humanCheck("settings", what))) return { ok: false, settings: await getSettings() };
       return { ok: true, settings: await updateSettings(msg.patch) };
     }
+    case "sanityAccount":
+      if (!fromOwnPage(sender)) return undefined;
+      return msg.refresh ? checkAccount() : accountStatus();
+    case "sanitySignIn":
+      return fromOwnPage(sender) ? signIn(msg.email, msg.password) : undefined;
+    case "sanitySignOut":
+      if (fromOwnPage(sender)) await signOut();
+      return true;
     case "humanCheck":
       return { ok: await humanCheck(msg.reason, undefined, msg.force === true && fromOwnPage(sender)) };
     case "humanEnroll": {

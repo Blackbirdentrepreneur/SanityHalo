@@ -20,7 +20,13 @@ async function bundle(entrypoints: string[], format: "esm" | "iife", outdir: str
     format,
     minify: false,
     sourcemap: "none",
-    define: { "process.env.NODE_ENV": '"production"', "process.env.BROWSER": SAFARI ? '"safari"' : '"chrome"' },
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      "process.env.BROWSER": SAFARI ? '"safari"' : '"chrome"',
+      // Sanity's server and its public key, for the Sanity Pro sign-in (see .env.example). Not secrets.
+      "process.env.SANITY_SUPABASE_URL": JSON.stringify(process.env.SANITY_SUPABASE_URL ?? ""),
+      "process.env.SANITY_SUPABASE_KEY": JSON.stringify(process.env.SANITY_SUPABASE_KEY ?? ""),
+    },
     naming: "[name].[ext]",
   });
   if (!res.success) {

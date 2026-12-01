@@ -77,8 +77,8 @@ export interface Settings {
   saysVsDoesNotice: boolean;
   changeAlerts: boolean;
   /**
-   * Membership ($12/year or $1.49/month): the human-reviewed policy list and policy change alerts.
-   * Everything that runs on the device is free. Until payments are wired up this is a local test switch.
+   * Sanity Pro: the human-reviewed policy list and policy change alerts. Set only by the background worker
+   * from the signed-in Sanity account's plan (background/licence.ts). Everything on the device is free.
    */
   member: boolean;
   /** Kept so older saved settings load; Shield has one dark theme. */

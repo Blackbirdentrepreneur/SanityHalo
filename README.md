@@ -21,9 +21,11 @@ No AI, no tracking, no telemetry. Don't take our word for it: the code is all he
 
 Shield acts before text leaves your browser. It can't follow text once a site's server has it, can't stop other extensions from reading a page (it can show you which ones can), and can't read images or scanned PDFs. Policy verdicts report what a policy says, not what a company does, and aren't legal advice.
 
-## Free and membership
+## Free and Sanity Pro
 
-Everything that protects you on your device is free and open source: typing, paste and upload checks, script blocking, automatic policy reading, private words and site rules. Membership ($12 a year, or $1.49 a month) adds the human-reviewed policy list and alerts when a reviewed site changes its policy. That's the part that costs people's time to keep up. Developers can build Sanity Shield themselves; the official version in the Chrome Web Store is the one we sign and keep updated.
+Everything that protects you on your device is free and open source: manuscript protection, typing, paste and upload checks, script blocking, automatic policy reading, private words and site rules. Writers on [Sanity Pro](https://sanityquery.com/pricing) can sign in (Settings → Sanity Pro) to add the human-reviewed policy list and alerts when a reviewed site changes its policy.
+
+To connect a build to Sanity's accounts, copy `.env.example` to `.env` and fill in the website's public Supabase URL and publishable key, then build. Developers can build Sanity Shield themselves; the official version in the Chrome Web Store is the one we sign and keep updated.
 
 ## Install
 
@@ -58,7 +60,7 @@ src/
   detect/                  Rules for emails, phones, addresses, cards (Luhn), IBANs (mod-97), keys, entropy, private words.
   files/                   Reads files before upload, on the device: zip-based Office (.docx reader in docx.ts)/OpenDocument, PDF text, RTF, plain text.
   policy/analyze.ts        Policy keyword rules (shared with the server via data/policy-rules.json).
-  background/              Daily list downloads, declarativeNetRequest rules, auto-scan fetches, membership (licence.ts), policy change alerts, local stats.
+  background/              Daily list downloads, declarativeNetRequest rules, auto-scan fetches, the Sanity Pro sign-in and plan check (licence.ts), policy change alerts, local stats.
   popup/, options/         React UI in the Sanity Shield theme (tokens in src/ui/).
 data/
   policy-rules.json        Keyword rules used by both the extension and the crawler.
@@ -67,7 +69,7 @@ data/
 server/                    Crawler, review CLI and publisher for the reviewed list. See server/README.md.
 ```
 
-Network traffic, all from the background worker: the blocklist for everyone and the reviewed verdict list for members (downloaded whole, daily, from `LIST_BASE_URL` in `src/shared/config.ts`), a membership check (`src/background/licence.ts`; a local test switch until payments are wired up), and auto-scan fetches of the current site's own policy pages, without cookies. When a policy only appears after its page's scripts run, Sanity Shield first reads the text the page carries as data, and as a backup opens the policy in a background tab for a few seconds, reads it and closes it (`src/background/policytab.ts`, can be turned off in settings).
+Network traffic, all from the background worker: the blocklist for everyone and the reviewed verdict list for Sanity Pro (downloaded whole, daily, from `LIST_BASE_URL` in `src/shared/config.ts`), a membership check (`src/background/licence.ts`; a local test switch until payments are wired up), and auto-scan fetches of the current site's own policy pages, without cookies. When a policy only appears after its page's scripts run, Sanity Shield first reads the text the page carries as data, and as a backup opens the policy in a background tab for a few seconds, reads it and closes it (`src/background/policytab.ts`, can be turned off in settings).
 
 ## Not in v1
 

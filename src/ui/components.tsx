@@ -70,7 +70,7 @@ export function Setting(props: { label: ReactNode; help?: ReactNode; children: R
       <div className="grow">
         <div className="label row">
           {props.label}
-          {props.member && <span className="pill pro">Members</span>}
+          {props.member && <span className="pill pro">Pro</span>}
         </div>
         {props.help && <p className="muted small">{props.help}</p>}
       </div>
