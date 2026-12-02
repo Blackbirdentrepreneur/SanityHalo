@@ -1,7 +1,7 @@
 // Sanity Pro. Everything that runs on the device is free for everyone. A writer on Sanity's Pro plan
 // (sanityquery.com) also gets the human-reviewed policy list and policy change alerts in Shield.
 //
-// The writer signs in to their Sanity account in Settings → Sanity Pro. Only this background worker talks to
+// The writer signs in to their Sanity account in Settings → Sanity account. Only this background worker talks to
 // Sanity's server (Supabase): it signs in, keeps the session fresh, and asks for the account's plan and XP.
 // Those requests carry the account's session and nothing else: never anything typed, never a site visited.
 // The server address and its public (publishable) key come from .env at build time; see .env.example.

@@ -22,7 +22,7 @@ const NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "policies", label: "Policy verdicts" },
   { id: "alerts", label: "Policy alerts", member: true },
   { id: "appearance", label: "Appearance" },
-  { id: "plan", label: "Sanity Pro" },
+  { id: "plan", label: "Sanity account" },
   { id: "privacy", label: "Privacy" },
 ];
 
@@ -54,9 +54,9 @@ function MemberGate({ settings, children, text }: { settings: Settings; children
   if (settings.member) return <>{children}</>;
   return (
     <div className="card tinted row between">
-      <p className="small">{text ?? "This comes with Sanity Pro."}</p>
+      <p className="small">{text ?? "This comes with Sanity Pro. Sign in with your Sanity account to use it."}</p>
       <a className="btn btn-primary btn-sm" href="#plan">
-        See Sanity Pro
+        Sanity account
       </a>
     </div>
   );
@@ -783,10 +783,9 @@ function SanityAccount({ pro }: { pro: boolean }) {
     <section className="card stack">
       <div className="row between wrap">
         <div>
-          <h2>{pro ? "You're on Sanity Pro" : "You're on Sanity Free"}</h2>
+          <h2>Signed in as {status.email}</h2>
           <p className="small muted">
-            Signed in as {status.email}
-            {typeof status.xp === "number" ? ` · ${status.xp} XP` : ""}
+            {pro ? "Sanity Pro: the reviewed list and policy alerts are on." : "Sanity Free"}
             {status.checkedAt ? ` · checked ${formatDate(new Date(status.checkedAt).toISOString())}` : ""}
           </p>
         </div>
@@ -804,6 +803,21 @@ function SanityAccount({ pro }: { pro: boolean }) {
           </button>
         </div>
       </div>
+      {typeof status.xp === "number" && (
+        <p style={{ fontWeight: 800 }}>
+          {status.xp} XP
+          <span className="small muted" style={{ fontWeight: 700 }}>
+            {pro
+              ? " · Pro already opens every profile in Matches."
+              : status.xp >= 50
+                ? ` · enough for ${Math.floor(status.xp / 50)} extra ${Math.floor(status.xp / 50) === 1 ? "profile" : "profiles"} in Matches.`
+                : " · read Sanity's articles to earn more: 50 XP opens an extra profile in Matches."}
+          </span>{" "}
+          <a className="btn btn-link small" href="https://sanityquery.com/blog" target="_blank" rel="noreferrer">
+            Read the blog
+          </a>
+        </p>
+      )}
       {status.problem && <p className="small muted">{status.problem}</p>}
     </section>
   );
@@ -823,8 +837,8 @@ function Plan({ s }: { s: Settings }) {
   const months = Object.entries(stats.months).sort().reverse().slice(0, 6);
   return (
     <Page
-      title="Sanity Pro"
-      intro="Everything that protects you on this device is free. If you're on Sanity's Pro plan, sign in here and Shield adds the human-reviewed policy list and policy change alerts."
+      title="Sanity account"
+      intro="Sign in with your Sanity account to see your reading XP here. Everything that protects you on this device is free; if you're on Sanity Pro, Shield also adds the human-reviewed policy list and policy change alerts."
     >
       <SanityAccount pro={s.member} />
       <section className="card">
@@ -833,7 +847,7 @@ function Plan({ s }: { s: Settings }) {
             <tr style={{ textAlign: "left" }}>
               <th style={{ padding: "6px 0" }}>What you get</th>
               <th style={{ paddingRight: 16 }}>Free</th>
-              <th>Sanity Pro</th>
+              <th>Pro</th>
             </tr>
           </thead>
           <tbody>
