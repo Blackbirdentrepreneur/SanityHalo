@@ -93,6 +93,8 @@ export interface Settings {
    * checks off, removing private words, showing them. Stops an AI agent at the keyboard from doing it.
    */
   humanCheck: boolean;
+  /** On Sanity's blog, show the reading XP an article earns (needs the Sanity account signed in). */
+  readingXp: boolean;
 }
 
 export interface ManuscriptRecord {

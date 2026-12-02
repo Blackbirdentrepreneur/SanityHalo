@@ -28,7 +28,10 @@ export type Message =
   // Sanity Pro (Settings pages only): the account's plan decides the Pro features.
   | { type: "sanityAccount"; refresh?: boolean } // -> AccountStatus
   | { type: "sanitySignIn"; email: string; password: string } // -> AccountStatus
-  | { type: "sanitySignOut" };
+  | { type: "sanitySignOut" }
+  // Reading XP (content/xp-watch.ts on sanityquery.com only): the article's slug, never page text.
+  | { type: "xpArticle"; slug: string } // -> XpArticleInfo
+  | { type: "xpClaim"; slug: string }; // -> XpClaimResult
 
 export interface TabState {
   report?: PageReport;

@@ -13,6 +13,7 @@
     "dev": "bun scripts/build.ts --watch",
     "test": "bun test tests",
     "test:e2e": "bun scripts/build.ts --all-sites && node tests/e2e/run.mjs && node tests/e2e/human.mjs && bun run build && node tests/e2e/optin.mjs",
+    "test:xp": "SANITY_SUPABASE_URL=https://sb.test SANITY_SUPABASE_KEY=k bun scripts/build.ts && node tests/e2e/xp.mjs && bun run build",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/icons.mjs",
     "zip": "bun run build && cd dist && zip -qr ../black-swan.zip ."

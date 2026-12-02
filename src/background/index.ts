@@ -18,6 +18,7 @@ import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 import { recordError } from "../shared/diagnostics";
 import { accountStatus, checkAccount, membership, signIn, signOut } from "./licence";
+import { xpArticle, xpClaim } from "./xp";
 import { answer as humanAnswer, cancel as humanCancel, challengeFor, humanCheck } from "./human";
 import { weakens } from "../shared/human";
 
@@ -52,6 +53,7 @@ export async function verdictFor(site: string): Promise<SiteVerdict | undefined>
 }
 
 async function updateBadge(tabId: number, st: TabState): Promise<void> {
+  if (xpBadges.get(tabId)) return; // the reading-XP badge is showing
   const blocked = st.report?.services.filter((s) => s.blocked).length ?? 0;
   const text = st.mismatch ? "!" : blocked ? String(blocked) : "";
   await chrome.action.setBadgeBackgroundColor({ tabId, color: st.mismatch ? "#B8860B" : "#943B1F" }).catch(() => {});
@@ -477,6 +479,24 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
     case "sanitySignOut":
       if (fromOwnPage(sender)) await signOut();
       return true;
+    case "xpArticle":
+    case "xpClaim": {
+      // Only Shield's script on Sanity's own site asks about reading XP.
+      const tabId = sender.tab?.id;
+      if (!fromSanity(sender) || tabId === undefined) return undefined;
+      if (msg.type === "xpArticle") {
+        const info = await xpArticle(msg.slug);
+        xpBadges.set(tabId, info.kind === "reading" ? { text: "XP", color: "#D9A914" } : null);
+        await showXpBadge(tabId);
+        return info;
+      }
+      const r = await xpClaim(msg.slug);
+      if (r.status === "awarded") {
+        xpBadges.set(tabId, { text: `+${r.xp ?? ""}`, color: "#2E9E4F" });
+        await showXpBadge(tabId);
+      }
+      return r;
+    }
     case "humanCheck":
       return { ok: await humanCheck(msg.reason, undefined, msg.force === true && fromOwnPage(sender)) };
     case "humanEnroll": {
@@ -497,6 +517,30 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       return true;
   }
 }
+
+/** The XP script's messages come from a tab on sanityquery.com (its own content script, top frame). */
+function fromSanity(sender: chrome.runtime.MessageSender): boolean {
+  try {
+    const host = new URL(sender.tab?.url ?? sender.url ?? "").hostname;
+    return sender.id === chrome.runtime.id && sender.frameId === 0 && (host === "sanityquery.com" || host === "www.sanityquery.com");
+  } catch {
+    return false;
+  }
+}
+
+/** Reading-XP badges by tab ("XP" while an article is earning, "+25" once earned). They win over the usual badge. */
+const xpBadges = new Map<number, { text: string; color: string } | null>();
+async function showXpBadge(tabId: number): Promise<void> {
+  const b = xpBadges.get(tabId);
+  if (!b) {
+    xpBadges.delete(tabId);
+    await updateBadge(tabId, await tabState(tabId)).catch(() => {});
+    return;
+  }
+  await chrome.action.setBadgeBackgroundColor({ tabId, color: b.color }).catch(() => {});
+  await chrome.action.setBadgeText({ tabId, text: b.text }).catch(() => {});
+}
+chrome.tabs.onRemoved.addListener((tabId) => xpBadges.delete(tabId));
 
 /** Messages from Shield's own pages (popup, settings, confirm), not from scripts running inside websites. */
 function fromOwnPage(sender: chrome.runtime.MessageSender): boolean {

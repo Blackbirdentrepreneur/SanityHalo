@@ -56,7 +56,7 @@ async function authRequest(grant: "password" | "refresh_token", body: Record<str
 }
 
 /** A session that is good for at least another minute, refreshed if needed. */
-async function freshSession(): Promise<Session | undefined> {
+export async function freshSession(): Promise<Session | undefined> {
   const s = await get<Session>(KEYS.sanitySession);
   if (!s) return undefined;
   if (s.expiresAt - Date.now() > 60_000) return s;
@@ -70,9 +70,16 @@ async function freshSession(): Promise<Session | undefined> {
   }
 }
 
-async function rpc<T>(fn: string, token: string): Promise<T> {
-  const r = await fetch(`${URL_BASE}/rest/v1/rpc/${fn}`, { method: "POST", headers: headers(token), body: "{}", credentials: "omit" });
+export async function rpc<T>(fn: string, token: string, args: Record<string, unknown> = {}): Promise<T> {
+  const r = await fetch(`${URL_BASE}/rest/v1/rpc/${fn}`, { method: "POST", headers: headers(token), body: JSON.stringify(args), credentials: "omit" });
   if (!r.ok) throw new Error(`${fn}: ${r.status}`);
+  return (await r.json()) as T;
+}
+
+/** A read from Sanity's REST API as the signed-in writer (row-level security applies). */
+export async function select<T>(path: string, token: string): Promise<T> {
+  const r = await fetch(`${URL_BASE}/rest/v1/${path}`, { headers: headers(token), credentials: "omit" });
+  if (!r.ok) throw new Error(`${path.split("?")[0]}: ${r.status}`);
   return (await r.json()) as T;
 }
 

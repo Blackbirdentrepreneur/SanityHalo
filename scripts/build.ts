@@ -6,6 +6,8 @@ import { aiMatchPatterns } from "../src/content/ai-sites";
 
 const root = join(import.meta.dir, "..");
 const SAFARI = process.argv.includes("--safari");
+// Sanity's own site: Shield shows the reading XP its blog articles earn (content/xp-watch.ts).
+const SANITY_SITE = ["https://sanityquery.com/*", "https://www.sanityquery.com/*"];
 // Safari gets its own folder: the Xcode project in safari/ points at dist-safari/.
 const out = join(root, SAFARI ? "dist-safari" : "dist");
 
@@ -40,7 +42,7 @@ export async function build() {
   mkdirSync(join(out, "content"), { recursive: true });
 
   await bundle(["src/background/index.ts"], "esm", out);
-  await bundle(["src/content/ai-guard.ts", "src/content/page-watch.ts", "src/content/picker-bridge.ts"], "iife", join(out, "content"));
+  await bundle(["src/content/ai-guard.ts", "src/content/page-watch.ts", "src/content/picker-bridge.ts", "src/content/xp-watch.ts"], "iife", join(out, "content"));
   await bundle(["src/popup/main.tsx"], "esm", join(out, "_popup"));
   await bundle(["src/options/main.tsx"], "esm", join(out, "_options"));
   await bundle(["src/confirm/main.tsx"], "esm", join(out, "_confirm"));
@@ -71,7 +73,7 @@ export async function build() {
   // (optional_host_permissions). The e2e tests can't click a permission prompt, so their build asks for all sites up front.
   manifest.host_permissions = process.argv.includes("--all-sites")
     ? ["http://*/*", "https://*/*"]
-    : [...aiMatchPatterns(), "https://lists.black-bird.cc/*"];
+    : [...aiMatchPatterns(), ...SANITY_SITE, "https://lists.black-bird.cc/*"];
   manifest.version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   if (SAFARI) {
     // Safari has no notifications or management API: drop those permissions so it doesn't warn about them.
@@ -82,7 +84,7 @@ export async function build() {
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));
 
   // Trust check: the scripts that read text fields must not be able to make a request.
-  for (const f of ["content/ai-guard.js", "content/page-watch.js", "content/picker-bridge.js"]) {
+  for (const f of ["content/ai-guard.js", "content/page-watch.js", "content/picker-bridge.js", "content/xp-watch.js"]) {
     const code = readFileSync(join(out, f), "utf8");
     const hit = NETWORK_APIS.find((re) => re.test(code));
     if (hit) throw new Error(`${f} contains a network API (${hit}). Content scripts must make no requests.`);

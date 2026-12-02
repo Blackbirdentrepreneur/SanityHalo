@@ -823,7 +823,7 @@ function SanityAccount({ pro }: { pro: boolean }) {
   );
 }
 
-function Plan({ s }: { s: Settings }) {
+function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
   const rows: [string, string, string][] = [
     ["Checks for personal, financial and secret data when you type, paste or upload on AI sites", "Yes", "Yes"],
@@ -841,6 +841,14 @@ function Plan({ s }: { s: Settings }) {
       intro="Sign in with your Sanity account to see your reading XP here. Everything that protects you on this device is free; if you're on Sanity Pro, Shield also adds the human-reviewed policy list and policy change alerts."
     >
       <SanityAccount pro={s.member} />
+      <section className="card">
+        <Setting
+          label="Show reading XP on Sanity's blog"
+          help="On articles that earn XP, a small card shows how close you are (a minute of reading, 60% of the article) and then the XP you earned. Needs your Sanity account signed in here. Shield sends Sanity only the article's address."
+        >
+          <Switch label="Show reading XP on Sanity's blog" checked={s.readingXp} onChange={(v) => update({ readingXp: v })} />
+        </Setting>
+      </section>
       <section className="card">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
           <thead>
@@ -992,7 +1000,7 @@ export function Options() {
     policies: <Policies s={s} update={update} />,
     alerts: <Alerts s={s} update={update} />,
     appearance: <Appearance s={s} update={update} />,
-    plan: <Plan s={s} />,
+    plan: <Plan s={s} update={update} />,
     privacy: <Privacy />,
   };
   return (

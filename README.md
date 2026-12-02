@@ -25,6 +25,8 @@ Shield acts before text leaves your browser. It can't follow text once a site's 
 
 Everything that protects you on your device is free and open source: manuscript protection, typing, paste and upload checks, script blocking, automatic policy reading, private words and site rules. Writers on [Sanity Pro](https://sanityquery.com/pricing) can sign in (Settings → Sanity account) to add the human-reviewed policy list and alerts when a reviewed site changes its policy.
 
+On Sanity's blog, Shield also shows the reading XP an article earns and the "+25 XP" once Sanity gives it (`content/xp-watch.ts`, `background/xp.ts`; `bun run test:xp` checks it end to end).
+
 To connect a build to Sanity's accounts, copy `.env.example` to `.env` and fill in the website's public Supabase URL and publishable key, then build. Developers can build Sanity Shield themselves; the official version in the Chrome Web Store is the one we sign and keep updated.
 
 ## Install

@@ -44,6 +44,10 @@ No analytics, no telemetry, no advertising, no AI. If anonymous usage stats are 
 
 Sanity Shield can only act before text leaves your browser. It can't follow text once a site's server has it, and it can't stop another installed extension from reading a page (it can show you which ones are able to).
 
+## Reading XP on Sanity's blog
+
+Shield can open on sanityquery.com, Sanity's own site, and nowhere else for this. On a blog article that earns reading XP, it shows a small card with your reading time and how far you've scrolled, then the XP Sanity gave you. Only the background part talks to Sanity: it sends the article's address with your account session, and Sanity's server starts the timer and decides the XP. Nothing you type, and no other page, is sent. You can turn the card off in Settings → Sanity account.
+
 ## Sanity Pro
 
 Everything that runs on your device is free, manuscripts included. Sanity's Pro plan (sanityquery.com) also unlocks the human-reviewed policy list and policy change alerts. Signing in is optional, and your plan is never connected to anything you type or the sites you visit. Signing out deletes the session from this device.

@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   member: false,
   theme: "auto",
   pagePeek: "always",
+  readingXp: true,
   humanCheck: false,
 };
 
