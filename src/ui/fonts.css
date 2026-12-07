@@ -1,5 +1,5 @@
 /* sanityquery.com uses Nunito (OFL). The extension never loads web fonts (that would be a network request
-   Shield promises not to make), so it uses Nunito if installed, else the system's rounded face (SF Rounded on
+   Halo promises not to make), so it uses Nunito if installed, else the system's rounded face (SF Rounded on
    macOS). To ship Nunito, add the woff2 files from github.com/googlefonts/nunito to src/assets/fonts/ and add
    url("../assets/fonts/<file>.woff2") after local() below. */
 @font-face { font-family: "Nunito"; font-weight: 200 1000; font-style: normal; src: local("Nunito"), local("Nunito Regular"), local("Nunito-Regular"); }

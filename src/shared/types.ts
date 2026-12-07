@@ -1,4 +1,4 @@
-// Shared types for every part of Sanity Shield.
+// Shared types for every part of Sanity Halo.
 
 export type Mode = "warn" | "block" | "redact";
 
@@ -45,7 +45,7 @@ export interface Finding {
 export interface SiteRule {
   /** Data groups not checked on this site. */
   skipGroups?: DetectorGroup[];
-  /** Turn Shield's typing checks off on this site entirely. */
+  /** Turn Halo's typing checks off on this site entirely. */
   off?: boolean;
 }
 
@@ -81,7 +81,7 @@ export interface Settings {
    * from the signed-in Sanity account's plan (background/licence.ts). Everything on the device is free.
    */
   member: boolean;
-  /** Kept so older saved settings load; Shield has one dark theme. */
+  /** Kept so older saved settings load; Halo has one dark theme. */
   theme: "auto" | "light" | "dark";
   /**
    * The swan at the top right when you open a site: on every site (dots while reading, then a check or a

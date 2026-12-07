@@ -117,7 +117,7 @@ const shopE = http.createServer((req, res) => {
 });
 await new Promise((r) => shopE.listen(8765, "127.0.0.1", r));
 
-const userData = mkdtempSync(join(tmpdir(), "shield-e2e-"));
+const userData = mkdtempSync(join(tmpdir(), "halo-e2e-"));
 const context = await chromium.launchPersistentContext(userData, {
   headless: true,
   channel: "chromium",
@@ -179,7 +179,7 @@ await chat.goto("https://chatgpt.com/c/1");
 await chat.waitForTimeout(500);
 const sent = () => chat.evaluate(() => window.sent.slice());
 const composer = () => chat.locator("#prompt-textarea").inputValue();
-const dialogOpen = () => chat.evaluate(() => !!document.querySelector("sanity-shield-ui"));
+const dialogOpen = () => chat.evaluate(() => !!document.querySelector("sanity-halo-ui"));
 const paste = (text) =>
   chat.evaluate((t) => {
     const ta = document.getElementById("prompt-textarea");
@@ -413,7 +413,7 @@ await shopB.waitForTimeout(3500);
 await check("says vs does: silent policy + AI widget shows a notice once", async () => {
   const st = await tabStateFor("https://shop-b.test/");
   assert(st?.mismatch?.services?.length === 1, `state=${JSON.stringify(st)}`);
-  assert(await shopB.evaluate(() => !!document.querySelector("sanity-shield-ui")), "notice should show");
+  assert(await shopB.evaluate(() => !!document.querySelector("sanity-halo-ui")), "notice should show");
   await shopB.screenshot({ path: join(shots, "says-vs-does.png") });
 });
 
@@ -429,7 +429,7 @@ await check("policy carried in page data: read in the background, no extra tab; 
   await shopC.close();
 });
 
-await check("policy drawn at runtime (background fetch fails): Shield reads it in a background tab, closes it and tells you", async () => {
+await check("policy drawn at runtime (background fetch fails): Halo reads it in a background tab, closes it and tells you", async () => {
   const shopEPage = await context.newPage();
   const opened = [];
   context.on("page", (p) => { opened.push(p); p.on("console", (m) => process.env.DEBUG && console.log("READER:", m.text())); });
@@ -441,7 +441,7 @@ await check("policy drawn at runtime (background fetch fails): Shield reads it i
   assert(!v.problem && v.flags.some((f) => f.category === "trains_ai"), `verdict=${JSON.stringify(v)} opened=${opened.length} urls=${opened.map((p) => p.url())} attempts=${JSON.stringify(attempts)}`);
   // Privacy and Terms links both need the browser here, so up to two reading tabs open, one at a time, and all close.
   assert(opened.length >= 1 && opened.length <= 2 && opened.every((p) => p.isClosed()), `reading tabs opened=${opened.length} closed=${opened.map((p) => p.isClosed())}`);
-  assert(await shopEPage.evaluate(() => !!document.querySelector("sanity-shield-ui")), "notice on the original tab");
+  assert(await shopEPage.evaluate(() => !!document.querySelector("sanity-halo-ui")), "notice on the original tab");
   await shopEPage.screenshot({ path: join(shots, "policy-read-notice.png") });
   const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ url: "http://shop-e.test/" }))[0]?.id);
   const popupE = await context.newPage();

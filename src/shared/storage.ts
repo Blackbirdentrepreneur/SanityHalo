@@ -1,4 +1,4 @@
-// Thin wrappers over chrome.storage.local. Everything Shield keeps lives here, on this device.
+// Thin wrappers over chrome.storage.local. Everything Halo keeps lives here, on this device.
 import { withDefaults } from "./settings";
 import type { Blocklist, ManuscriptRecord, Settings, SiteVerdict, Stats, VerdictList } from "./types";
 

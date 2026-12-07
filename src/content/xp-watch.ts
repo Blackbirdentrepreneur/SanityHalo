@@ -126,7 +126,7 @@ const SHIELD = `<svg class="shield" width="22" height="22" viewBox="0 0 32 32" a
 
 function ensureRoot(): ShadowRoot {
   if (root) return root;
-  host = document.createElement("sanity-shield-xp");
+  host = document.createElement("sanity-halo-xp");
   root = host.attachShadow({ mode: "closed" });
   document.documentElement.appendChild(host);
   return root;
@@ -159,7 +159,7 @@ function render(): void {
   style.textContent = CSS;
   const card = el("section", entering ? "card enter" : "card");
   card.setAttribute("role", "status");
-  card.setAttribute("aria-label", "Sanity Shield: reading XP");
+  card.setAttribute("aria-label", "Sanity Halo: reading XP");
   const head = el("div", "head");
   const mark = el("div", "mark");
   const close = el("button", "close", "×") as HTMLButtonElement;

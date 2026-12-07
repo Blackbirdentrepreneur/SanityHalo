@@ -1,10 +1,10 @@
-// Human check: with "Ask for Touch ID" on, the actions that weaken Shield need a person at the Mac.
+// Human check: with "Ask for Touch ID" on, the actions that weaken Halo need a person at the Mac.
 // An AI agent driving the browser can click any button, but it can't put a finger on the sensor.
 //
-// Chrome: a passkey created by Shield's own settings page (WebAuthn on the extension's origin, kept by
+// Chrome: a passkey created by Halo's own settings page (WebAuthn on the extension's origin, kept by
 // Chrome or iCloud Keychain behind Touch ID). Each check signs a fresh challenge, and the background worker
 // verifies the signature with the public key saved when the passkey was made, so a forged "yes" can't pass.
-// Safari: the Shield Mac app asks macOS (LocalAuthentication) through native messaging.
+// Safari: the Halo Mac app asks macOS (LocalAuthentication) through native messaging.
 import type { Mode, Settings } from "./types";
 
 export type HumanReason = "send" | "paste" | "upload" | "settings" | "words" | "manuscript";
@@ -13,7 +13,7 @@ export const REASON_TEXT: Record<HumanReason, string> = {
   send: "send a message with private information",
   paste: "paste private information",
   upload: "upload a file with private information",
-  settings: "lower Shield's protection",
+  settings: "lower Halo's protection",
   words: "show your private words",
   manuscript: "stop protecting a manuscript",
 };

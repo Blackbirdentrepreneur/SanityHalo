@@ -69,16 +69,16 @@ export function QuoteCard({ flag, verdict }: { flag: PolicyFlag; verdict: SiteVe
 }
 
 const PROBLEM_TEXT: Record<NonNullable<SiteVerdict["problem"]>, string> = {
-  no_policy_found: "Shield couldn't find a privacy policy or terms link on this page.",
-  not_english: "Shield v1 only reads English policies.",
-  js_only: "This policy only appears after the page runs its scripts. Open it and Shield reads it as you see it.",
-  fetch_failed: "Shield couldn't open this site's policy pages in the background. Open one and Shield reads it as you see it.",
+  no_policy_found: "Halo couldn't find a privacy policy or terms link on this page.",
+  not_english: "Halo v1 only reads English policies.",
+  js_only: "This policy only appears after the page runs its scripts. Open it and Halo reads it as you see it.",
+  fetch_failed: "Halo couldn't open this site's policy pages in the background. Open one and Halo reads it as you see it.",
 };
 
 /** The proof: every flag with its exact clause. Shows two, then "See N more clauses". */
 export function PolicyProof({ verdict, onRescan, initial = 2 }: { verdict?: SiteVerdict; onRescan?: () => void; initial?: number }) {
   const [all, setAll] = useState(false);
-  if (!verdict) return <p className="empty">Shield hasn't checked this site's policy yet.</p>;
+  if (!verdict) return <p className="empty">Halo hasn't checked this site's policy yet.</p>;
   const flags = sortedFlags(verdict);
   const shown = all ? flags : flags.slice(0, initial);
   return (

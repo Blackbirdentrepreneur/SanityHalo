@@ -1,4 +1,4 @@
-// Downloads the AI-script blocklist (everyone) and the reviewed verdict list (members), whole, about once a day.
+// Downloads the AI-script blocklist and the reviewed verdict list (both free, for everyone), whole, about once a day.
 // Downloading whole lists means the server never learns which sites a user visits. The reviewed list's
 // request carries only the membership token, so the server learns who is a member, never what they browse.
 import bundledBlocklist from "../../data/blocklist.json";
@@ -39,7 +39,7 @@ export async function refreshLists(member: Membership): Promise<{ previous?: Ver
     const b = await download(LIST_FILES.blocklist);
     if (isBlocklist(b)) await set(KEYS.blocklist, b);
   } catch (e) {
-    console.info("[Sanity Shield] blocklist not refreshed:", String(e));
+    console.info("[Sanity Halo] blocklist not refreshed:", String(e));
   }
   if (!member.active) {
     await set(KEYS.listsUpdatedAt, new Date().toISOString());
@@ -55,7 +55,7 @@ export async function refreshLists(member: Membership): Promise<{ previous?: Ver
       }
     }
   } catch (e) {
-    console.info("[Sanity Shield] verdict list not refreshed:", String(e));
+    console.info("[Sanity Halo] verdict list not refreshed:", String(e));
   }
   await set(KEYS.listsUpdatedAt, new Date().toISOString());
   return out;

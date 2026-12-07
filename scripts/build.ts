@@ -1,12 +1,12 @@
 // Build the extension into dist/. Run with Bun: `bun run build` (add --watch to rebuild on change).
-// Output is not minified on purpose: anyone can read exactly what Shield runs.
+// Output is not minified on purpose: anyone can read exactly what Halo runs.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, watch } from "node:fs";
 import { join } from "node:path";
 import { aiMatchPatterns } from "../src/content/ai-sites";
 
 const root = join(import.meta.dir, "..");
 const SAFARI = process.argv.includes("--safari");
-// Sanity's own site: Shield shows the reading XP its blog articles earn (content/xp-watch.ts).
+// Sanity's own site: Halo shows the reading XP its blog articles earn (content/xp-watch.ts).
 const SANITY_SITE = ["https://sanityquery.com/*", "https://www.sanityquery.com/*"];
 // Safari gets its own folder: the Xcode project in safari/ points at dist-safari/.
 const out = join(root, SAFARI ? "dist-safari" : "dist");
@@ -77,9 +77,11 @@ export async function build() {
   manifest.version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   if (SAFARI) {
     // Safari has no notifications or management API: drop those permissions so it doesn't warn about them.
-    // It gets nativeMessaging instead: the Touch ID check goes through the Shield Mac app.
+    // It gets nativeMessaging instead: the Touch ID check goes through the Halo Mac app.
     manifest.permissions = [...manifest.permissions.filter((p: string) => p !== "notifications"), "nativeMessaging"];
     delete manifest.optional_permissions;
+    // Safari may grant all-site access as "<all_urls>" rather than the two patterns, so it can be asked for both ways.
+    manifest.optional_host_permissions = [...(manifest.optional_host_permissions ?? []), "<all_urls>"];
   }
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));
 

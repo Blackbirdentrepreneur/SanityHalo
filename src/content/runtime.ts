@@ -1,4 +1,4 @@
-// When Shield is updated or reloaded, Chrome cuts off the copies of its scripts still running in tabs
+// When Halo is updated or reloaded, Chrome cuts off the copies of its scripts still running in tabs
 // that were already open ("Extension context invalidated"). Those copies must stop quietly: the
 // reloaded extension starts fresh copies as soon as the tab is reloaded.
 import type { Message } from "../shared/messages";

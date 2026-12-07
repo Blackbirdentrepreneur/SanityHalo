@@ -1,4 +1,4 @@
-// Checks the default install, where Shield has access only to the AI chat sites:
+// Checks the default install, where Halo has access only to the AI chat sites:
 // it must not run on other sites, and the popup must offer "Turn on for all sites" instead of a verdict.
 // Run after a normal build: bun run build && node tests/e2e/optin.mjs
 import { chromium } from "playwright";

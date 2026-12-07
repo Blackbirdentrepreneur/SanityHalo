@@ -1,11 +1,11 @@
-# Contributing to Sanity Shield
+# Contributing to Sanity Halo
 
-Thanks for helping. Sanity Shield's job is to keep what people type from reaching AI without their say-so, so every change is judged first on whether it keeps that promise.
+Thanks for helping. Sanity Halo's job is to keep what people type from reaching AI without their say-so, so every change is judged first on whether it keeps that promise.
 
 ## Ground rules
 
 - **Nothing a user types or uploads leaves their device.** Code in `src/content/` must never make a network request or put typed text in a message. `bun run build` fails if a content script contains a network API: never weaken that check.
-- **No AI in Sanity Shield.** Detection is rules, checksums and hashes.
+- **No AI in Sanity Halo.** Detection is rules, checksums and hashes.
 - **Every policy flag quotes its exact clause.** Never show or publish a flag without one, and never call a site "safe".
 - **Never use real personal data** in tests, issues or screenshots. Use test card numbers (4111 1111 1111 1111), `example.com` addresses and fake keys.
 

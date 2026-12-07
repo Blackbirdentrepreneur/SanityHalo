@@ -153,7 +153,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg?.type === "saysVsDoes") {
     showBar({
       title: "Says one thing, does another",
-      text: `${site}'s policy doesn't mention AI, but this page loads ${msg.services.join(" and ")}, an AI chat widget that can read what you type.${msg.blocked ? " Shield blocked it." : ""}`,
+      text: `${site}'s policy doesn't mention AI, but this page loads ${msg.services.join(" and ")}, an AI chat widget that can read what you type.${msg.blocked ? " Halo blocked it." : ""}`,
       onDetails: details,
     });
   }
@@ -170,7 +170,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     });
   }
   if (msg?.type === "rescanPolicyLinks") sendPolicyLinks();
-  // Shield opened this tab to read the policy (backup for policies that only appear in the browser).
+  // Halo opened this tab to read the policy (backup for policies that only appear in the browser).
   if (msg?.type === "readPolicyNow") setTimeout(() => readRenderedPolicy(true), 1500);
 });
 
@@ -206,9 +206,9 @@ async function start(): Promise<void> {
 
 // The background can also inject this script into open tabs right after "all sites" is turned on,
 // so make sure it only runs once per page.
-const once = globalThis as { __sanityShieldPageWatch?: boolean };
-if (!once.__sanityShieldPageWatch) {
-  once.__sanityShieldPageWatch = true;
+const once = globalThis as { __sanityHaloPageWatch?: boolean };
+if (!once.__sanityHaloPageWatch) {
+  once.__sanityHaloPageWatch = true;
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area !== "local") return;
     if (KEYS.settings in changes || KEYS.blocklist in changes) {

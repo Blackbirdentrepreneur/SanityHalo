@@ -107,8 +107,7 @@ export function Popup() {
         <div className="row between">
           <div className="row" style={{ gap: 8 }}>
             <Mark inv />
-            <span style={{ fontSize: 18, fontWeight: 900 }}>Shield</span>
-            {settings.member && <span className="pill pro">Pro</span>}
+            <span style={{ fontSize: 18, fontWeight: 900 }}>Halo</span>
           </div>
           <button className="btn btn-link" onClick={() => openOptions()}>
             Settings
@@ -127,7 +126,7 @@ export function Popup() {
         )}
         {web && !state.scanning && readUrl && (
           <a className="btn btn-primary btn-block" href={readUrl} target="_blank" rel="noreferrer">
-            Open the policy so Shield can read it
+            Open the policy so Halo can read it
           </a>
         )}
       </header>
@@ -142,7 +141,7 @@ export function Popup() {
               </span>
             </div>
             <p className="small muted" style={{ marginBottom: 10 }}>
-              Shield checks what you paste and send here, on this device. Nothing you type leaves it.
+              Halo checks what you paste and send here, on this device. Nothing you type leaves it.
             </p>
             <Segmented
               label="Mode on this site"
@@ -161,7 +160,7 @@ export function Popup() {
             <h3 style={{ marginBottom: 4 }}>Says one thing, does another</h3>
             <p className="small">
               The policy doesn't mention AI, but this page loads {state.mismatch.services.join(" and ")}, an AI chat widget that can read what you type
-              {services.filter((s) => s.category === "ai_chat").every((s) => s.blocked) ? ". Shield blocked it." : "."}
+              {services.filter((s) => s.category === "ai_chat").every((s) => s.blocked) ? ". Halo blocked it." : "."}
             </p>
           </section>
         )}
@@ -217,7 +216,7 @@ export function Popup() {
 
       <footer className="row between" style={{ margin: "16px 0 0", padding: "12px 18px 14px", borderTop: "1px solid var(--line-soft)", gap: 12 }}>
         <span className="notice-legal">
-          {caught ? `Caught ${caught} ${caught === 1 ? "leak" : "leaks"} this month. ` : ""}What the policy says, not legal advice. Shield never calls a site
+          {caught ? `Caught ${caught} ${caught === 1 ? "leak" : "leaks"} this month. ` : ""}What the policy says, not legal advice. Halo never calls a site
           safe.
         </span>
         <button className="btn btn-link small" onClick={() => openOptions("#manuscripts")} style={{ whiteSpace: "nowrap" }}>

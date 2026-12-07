@@ -1,5 +1,5 @@
 // "Copy diagnostic report": what a tester pastes into a bug report. Built on the device, shown in full
-// before copying, and never sent anywhere by Shield. It holds no typed text, file contents, manuscript
+// before copying, and never sent anywhere by Halo. It holds no typed text, file contents, manuscript
 // names, private words or browsing history: only versions, switches, counts and recent error messages.
 import { scanText } from "../detect";
 import { KEYS, get, getBlocklist, getManuscripts, getSettings, getVerdictList } from "./storage";
@@ -52,7 +52,7 @@ export async function buildDiagnosticReport(): Promise<string> {
   for (const v of Object.values(autoVerdicts ?? {})) if (v.problem) problems[v.problem] = (problems[v.problem] ?? 0) + 1;
 
   const lines = [
-    "Sanity Shield diagnostic report",
+    "Sanity Halo diagnostic report",
     `Generated: ${new Date().toISOString()}`,
     `Version: ${chrome.runtime.getManifest().version}`,
     `Browser: ${navigator.userAgent}`,

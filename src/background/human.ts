@@ -31,13 +31,13 @@ export async function humanCheck(reason: HumanReason, what?: string, force = fal
 
 async function nativeCheck(reason: HumanReason, what?: string): Promise<boolean> {
   try {
-    const r = (await chrome.runtime.sendNativeMessage("com.sanityquery.shield", {
+    const r = (await chrome.runtime.sendNativeMessage("com.sanityquery.halo", {
       type: "humanCheck",
-      reason: `Shield: ${what ?? REASON_TEXT[reason]}`,
+      reason: `Halo: ${what ?? REASON_TEXT[reason]}`,
     })) as { ok?: boolean } | undefined;
     return r?.ok === true;
   } catch (e) {
-    console.warn("[Sanity Shield] Touch ID check failed", e);
+    console.warn("[Sanity Halo] Touch ID check failed", e);
     return false;
   }
 }

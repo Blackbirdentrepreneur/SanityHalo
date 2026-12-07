@@ -231,7 +231,7 @@ function describe(findings: MsFinding[]): { title: string; body: string; items: 
     : other.length === 1
       ? `This includes a ${LABEL[other[0].type].toLowerCase()}`
       : "This includes private information";
-  const body = `${site} is an AI site. Once it's sent, Shield can't take it back.`;
+  const body = `${site} is an AI site. Once it's sent, Halo can't take it back.`;
   return { title, body, items };
 }
 
@@ -258,12 +258,12 @@ async function decide(kind: Kind, text: string, findings: MsFinding[], saved: Sa
   };
 
   if (mode === "block") {
-    showBadge(`Shield stopped this ${kind}: ${summary(findings)}.`);
+    showBadge(`Halo stopped this ${kind}: ${summary(findings)}.`);
     return;
   }
   if (mode === "redact") {
     apply(redact(text, redactManuscripts(text, findings, s.manuscriptRedact)));
-    showBadge(`Shield replaced ${summary(findings)} before ${kind === "paste" ? "pasting" : "sending"}.`);
+    showBadge(`Halo replaced ${summary(findings)} before ${kind === "paste" ? "pasting" : "sending"}.`);
     return;
   }
 
@@ -360,7 +360,7 @@ function intercept(e: Event, kind: Kind, el: HTMLElement, text: string, button: 
     await decide(kind, text, findings, saved, button);
   })()
     .catch((err) => {
-      console.warn("[Sanity Shield]", err);
+      console.warn("[Sanity Halo]", err);
       void sendSafe({ type: "reportError", where: "ai-guard", message: String((err as Error)?.message ?? err).slice(0, 200) });
     })
     .finally(() => (busy = false));
@@ -500,7 +500,7 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
     const unread = checks.filter((c) => c.unread && /\.(pdf|docx?|xlsx?|pptx?|txt|csv|rtf|odt)$/i.test(c.file.name));
     if (!flagged.length) {
       proceed();
-      if (unread.length) showBadge(`Shield couldn't check ${unread[0].file.name}: ${unread[0].unread}.`, 6000);
+      if (unread.length) showBadge(`Halo couldn't check ${unread[0].file.name}: ${unread[0].unread}.`, 6000);
       return;
     }
     const all = flagged.flatMap((c) => c.findings);
@@ -510,20 +510,20 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
     // Files can't be redacted in place, so Redact mode asks instead.
     if (modeFor(settings!, site) === "block") {
       cancel();
-      showBadge(`Shield stopped this upload: ${fileLabel} includes ${summary(all)}.`, 6000);
+      showBadge(`Halo stopped this upload: ${fileLabel} includes ${summary(all)}.`, 6000);
       return;
     }
     const ms = all.find((f) => f.type === "manuscript");
     const choice = await showDialog<"cancel" | "anyway">({
       title: ms ? `${fileLabel} looks like it's from ${ms.detail}` : `${fileLabel} includes private information`,
-      body: `${site} is an AI site. Once a file is uploaded, Shield can't take it back.`,
+      body: `${site} is an AI site. Once a file is uploaded, Halo can't take it back.`,
       items: fileItems(flagged),
       actions: [
         { id: "anyway", label: "Upload anyway", style: "ghost" },
         { id: "cancel", label: "Don't upload", style: "primary" },
       ],
       cancelId: "cancel",
-      foot: modeFor(settings!, site) === "redact" ? "Shield can't redact inside a file, so it asks instead." : undefined,
+      foot: modeFor(settings!, site) === "redact" ? "Halo can't redact inside a file, so it asks instead." : undefined,
     });
     if (choice === "anyway" && (await confirmedByPerson("upload"))) proceed();
     else {
@@ -531,15 +531,15 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
       if (choice === "anyway") showBadge("Not uploaded: Touch ID wasn't confirmed.");
     }
   })().catch((err) => {
-    console.warn("[Sanity Shield]", err);
+    console.warn("[Sanity Halo]", err);
     void sendSafe({ type: "reportError", where: "upload-check", message: String((err as Error)?.message ?? err).slice(0, 200) });
     proceed(); // never lose the user's file because a check failed
   });
 }
 
-// The site's file picker. "input" and "change" can't be cancelled, so Shield holds them until the
+// The site's file picker. "input" and "change" can't be cancelled, so Halo holds them until the
 // check is done, then hands the same files to the site. The picker may sit inside a web component's
-// shadow DOM: "input" still reaches the window (it's composed), "change" doesn't, so Shield also holds
+// shadow DOM: "input" still reaches the window (it's composed), "change" doesn't, so Halo also holds
 // "change" on the element itself. (picker-bridge.ts brings pickers that aren't on the page onto it.)
 const pendingInputs = new WeakSet<HTMLInputElement>();
 
@@ -565,7 +565,7 @@ function onPickerInput(e: Event): void {
   pendingInputs.add(input);
   // Capture listeners on the target run before the site's own listeners on it.
   input.addEventListener("change", holdChange, true);
-  console.info(`[Sanity Shield] checking ${files.length} file(s) before upload`);
+  console.info(`[Sanity Halo] checking ${files.length} file(s) before upload`);
   interceptFiles(e, files, "picker", () => {
     pendingInputs.delete(input);
     input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));

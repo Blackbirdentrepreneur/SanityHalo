@@ -1,5 +1,5 @@
 // Sanity Pro. Everything that runs on the device is free for everyone. A writer on Sanity's Pro plan
-// (sanityquery.com) also gets the human-reviewed policy list and policy change alerts in Shield.
+// (sanityquery.com) also gets the human-reviewed policy list and policy change alerts in Halo.
 //
 // The writer signs in to their Sanity account in Settings → Sanity account. Only this background worker talks to
 // Sanity's server (Supabase): it signs in, keeps the session fresh, and asks for the account's plan and XP.
@@ -91,7 +91,7 @@ export async function checkAccount(): Promise<AccountStatus> {
     if (await get<Session>(KEYS.sanitySession)) {
       // The session couldn't be renewed (password changed, signed out elsewhere): sign out here too.
       await signOut();
-      return { configured: true, problem: "You were signed out of Sanity. Sign in again to keep Pro features." };
+      return { configured: true, problem: "You were signed out of Sanity. Sign in again to keep earning reading XP." };
     }
     if ((await getSettings()).member) await updateSettings({ member: false });
     return { configured: true };

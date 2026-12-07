@@ -1,4 +1,4 @@
-// Sanity Shield design tokens: the sanityquery.com look (src/components/landing-o5/o5.css on the website
+// Sanity Halo design tokens: the sanityquery.com look (src/components/landing-o5/o5.css on the website
 // and its dark theme). White ground, Nunito Black, ink brown, halo yellow with a chunky bottom edge, cream
 // highlights. The "inv" tokens are the dark header and page bar; in dark mode they flip to white for contrast.
 // The extension never loads web fonts, so Nunito is used if installed, else the system's rounded face.
@@ -32,7 +32,7 @@ export const DARK = `
   --inv-fill: #f4f4f5; --inv-line: #e4e4e7; --inv-shield: #231a15; --inv-halo: #d9a914; --inv-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
 `;
 
-/** Kept for code shared with Shield: the light theme is the default. */
+/** Kept for code shared with Halo: the light theme is the default. */
 export const THEME = LIGHT;
 
 /** Chips inside the header/bar always use the light chip colors: they sit on dark ink or on white. */

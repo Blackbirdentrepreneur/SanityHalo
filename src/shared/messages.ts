@@ -19,6 +19,7 @@ export type Message =
   | { type: "settingsChanged" }
   // Settings pages save through the worker, which asks for Touch ID first when a change lowers protection.
   | { type: "updateSettings"; patch: Partial<Settings> } // -> { ok: boolean; settings: Settings }
+  | { type: "syncAccess" } // all-site access may have changed outside Halo (Safari settings) -> true
   | { type: "humanCheck"; reason: HumanReason; force?: boolean } // -> { ok: boolean } (true at once when the check is off, unless forced)
   | { type: "humanEnroll"; key: HumanKey } // settings page made the passkey: save it and turn the check on
   // the confirm window

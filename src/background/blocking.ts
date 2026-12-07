@@ -1,5 +1,5 @@
 // Layer 2: turns the AI-script blocklist into declarativeNetRequest rules.
-// Chrome applies them itself, so Shield never sees the requests it blocks.
+// Chrome applies them itself, so Halo never sees the requests it blocks.
 import type { Blocklist, Settings } from "../shared/types";
 
 type Rule = chrome.declarativeNetRequest.Rule;

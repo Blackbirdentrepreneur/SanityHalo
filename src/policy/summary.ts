@@ -33,15 +33,15 @@ export function siteName(v: Pick<SiteVerdict, "site" | "name"> | undefined, site
 
 export function headline(v: SiteVerdict | undefined, site: string): string {
   const name = siteName(v, site);
-  if (!v) return `Shield hasn't checked ${name}'s policy yet.`;
+  if (!v) return `Halo hasn't checked ${name}'s policy yet.`;
   switch (v.problem) {
     case "no_policy_found":
-      return `Shield couldn't find ${name}'s privacy policy.`;
+      return `Halo couldn't find ${name}'s privacy policy.`;
     case "not_english":
       return `${name}'s policy isn't in English, so it's not checked.`;
     case "js_only":
     case "fetch_failed":
-      return `Shield couldn't read ${name}'s policy yet.`;
+      return `Halo couldn't read ${name}'s policy yet.`;
   }
   const top: Level = levelsOf(v)[0];
   switch (top) {

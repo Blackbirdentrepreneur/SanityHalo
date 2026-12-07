@@ -1,6 +1,6 @@
 // Background service worker. Network traffic is limited to:
-//   1. the blocklist (free) and, for members, the reviewed verdict list (both downloaded whole, daily),
-//   2. the membership check (licence.ts; a local test switch until payments are wired up),
+//   1. the blocklist and the reviewed verdict list (both free, downloaded whole, daily),
+//   2. the Sanity account check (licence.ts), for reading XP only,
 //   3. auto-scan fetches of a site's own policy pages.
 // It never receives typed text: content scripts only send counts, site names and policy links.
 import { aiMatchPatterns, siteForHost } from "../content/ai-sites";
@@ -11,13 +11,13 @@ import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, set, updateSettings, type PolicyAlert } from "../shared/storage";
 import type { PageReport, Settings, SiteVerdict, VerdictList } from "../shared/types";
-import { LIST_REFRESH_MINUTES } from "../shared/config";
+import { LIST_REFRESH_MINUTES, POLICY_ALERTS_ENABLED } from "../shared/config";
 import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } from "./autoscan";
 import { forgetAttempt, isReadingTab, needsTabRead, readingTabDone, readPoliciesInTabs } from "./policytab";
 import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 import { recordError } from "../shared/diagnostics";
-import { accountStatus, checkAccount, membership, signIn, signOut } from "./licence";
+import { accountStatus, checkAccount, signIn, signOut } from "./licence";
 import { xpArticle, xpClaim } from "./xp";
 import { answer as humanAnswer, cancel as humanCancel, challengeFor, humanCheck } from "./human";
 import { weakens } from "../shared/human";
@@ -40,9 +40,9 @@ chrome.tabs.onRemoved.addListener((tabId) => void chrome.storage.session.remove(
 
 // ------------------------------------------------------------ verdicts
 
-/** The human-reviewed list, for members only. Everyone else gets the automatic, on-device check. */
+/** The human-reviewed list: free for everyone. Sites not on it get the automatic, on-device check. */
 async function reviewedList(): Promise<VerdictList | undefined> {
-  return (await membership()).active ? getVerdictList() : undefined;
+  return getVerdictList();
 }
 
 export async function verdictFor(site: string): Promise<SiteVerdict | undefined> {
@@ -59,7 +59,7 @@ async function updateBadge(tabId: number, st: TabState): Promise<void> {
   await chrome.action.setBadgeBackgroundColor({ tabId, color: st.mismatch ? "#B8860B" : "#943B1F" }).catch(() => {});
   await chrome.action.setBadgeText({ tabId, text }).catch(() => {});
   const levels = levelsOf(st.verdict);
-  const title = ["Shield", blocked ? `${blocked} AI/recording service${blocked > 1 ? "s" : ""} blocked` : "", st.verdict && levels[0] !== "unknown" ? `Policy: ${levels[0].replace("_", " ")}` : ""]
+  const title = ["Halo", blocked ? `${blocked} AI/recording service${blocked > 1 ? "s" : ""} blocked` : "", st.verdict && levels[0] !== "unknown" ? `Policy: ${levels[0].replace("_", " ")}` : ""]
     .filter(Boolean)
     .join(" · ");
   await chrome.action.setTitle({ tabId, title }).catch(() => {});
@@ -89,7 +89,7 @@ async function evaluateTab(tabId: number, st: TabState, settings: Settings, allo
 
 // ------------------------------------------------------------ the swan: reading, then the answer
 
-/** Sites where the swan never shows: the AI chat sites, where Shield's typing protection is already on. */
+/** Sites where the swan never shows: the AI chat sites, where Halo's typing protection is already on. */
 function isAiChatSite(url: string | undefined): boolean {
   try {
     const u = new URL(url ?? "");
@@ -140,11 +140,11 @@ async function finishSwan(tabId: number, settings: Settings, started: boolean, u
   if (v && !v.problem && v.flags.some((f) => f.category === "ai_features")) chips.splice(2, 0, { label: "Uses AI features", tone: "red" });
   const blocked = st.report?.services.filter((s) => s.category === "ai_chat").every((s) => s.blocked);
   const text = chats.length
-    ? `This page loads ${chats.join(" and ")}, an AI chat widget that can read what you type.${blocked ? " Shield blocked it." : ""}`
+    ? `This page loads ${chats.join(" and ")}, an AI chat widget that can read what you type.${blocked ? " Halo blocked it." : ""}`
     : tone === "grey"
       ? v?.problem === "not_english"
-        ? "This policy isn't in English, so Shield can't check it."
-        : "Shield couldn't find or read this site's policy. Open it from the site's footer and Shield will read it."
+        ? "This policy isn't in English, so Halo can't check it."
+        : "Halo couldn't find or read this site's policy. Open it from the site's footer and Halo will read it."
       : undefined;
   if (chats.length) {
     const shown = (await get<Record<string, boolean>>(KEYS.noticesShown)) ?? {};
@@ -158,7 +158,7 @@ async function finishSwan(tabId: number, settings: Settings, started: boolean, u
 // ------------------------------------------------------------ members: visited list + policy change alerts
 
 async function recordVisit(site: string, settings: Settings): Promise<void> {
-  if (!settings.member || !settings.changeAlerts) return;
+  if (!POLICY_ALERTS_ENABLED || !settings.member || !settings.changeAlerts) return;
   const list = await reviewedList();
   if (!list) return;
   const key = Object.keys(list.sites).find((k) => site === k || site.endsWith("." + k));
@@ -172,7 +172,7 @@ async function recordVisit(site: string, settings: Settings): Promise<void> {
 
 export async function checkPolicyChanges(next: VerdictList): Promise<PolicyAlert[]> {
   const settings = await getSettings();
-  if (!settings.member || !settings.changeAlerts) return [];
+  if (!POLICY_ALERTS_ENABLED || !settings.member || !settings.changeAlerts) return [];
   const visited = (await get<Record<string, string>>(KEYS.visited)) ?? {};
   const alerts = (await get<PolicyAlert[]>(KEYS.alerts)) ?? [];
   const fresh: PolicyAlert[] = [];
@@ -192,7 +192,7 @@ export async function checkPolicyChanges(next: VerdictList): Promise<PolicyAlert
           type: "basic",
           iconUrl: chrome.runtime.getURL("icons/icon-128.png"),
           title: `${a.name ?? a.site} changed its policy`,
-          message: a.flags.length ? `New AI clause: “${a.flags[0].quote.slice(0, 140)}”` : "Open Shield to see what changed.",
+          message: a.flags.length ? `New AI clause: “${a.flags[0].quote.slice(0, 140)}”` : "Open Halo to see what changed.",
           priority: 1,
         })
         ?.catch(() => {});
@@ -219,7 +219,7 @@ async function syncExtraSites(settings: Settings): Promise<void> {
         { id: id + "-bridge", matches, js: ["content/picker-bridge.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true, world: "MAIN" },
         { id, matches, js: ["content/ai-guard.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true },
       ])
-      .catch((e) => console.warn("[Sanity Shield] could not register extra AI sites", e));
+      .catch((e) => console.warn("[Sanity Halo] could not register extra AI sites", e));
   }
 }
 
@@ -236,7 +236,7 @@ async function syncPageWatch(): Promise<void> {
     .registerContentScripts([
       { id, matches: ALL_SITES, excludeMatches: aiMatchPatterns(), js: ["content/page-watch.js"], runAt: "document_idle", allFrames: false, persistAcrossSessions: true },
     ])
-    .catch((e) => console.warn("[Sanity Shield] could not register page-watch", e));
+    .catch((e) => console.warn("[Sanity Halo] could not register page-watch", e));
 }
 
 chrome.permissions.onAdded.addListener(async (p) => {
@@ -273,9 +273,9 @@ async function countCatch(groups: string[]): Promise<void> {
 // ------------------------------------------------------------ lifecycle
 
 async function refreshAll(): Promise<void> {
-  // Sanity Pro: confirm the plan first, so the reviewed list follows it.
+  // The Sanity account is only for reading XP now; the reviewed list is downloaded for everyone.
   await checkAccount().catch(() => undefined);
-  const { next } = await refreshLists(await membership());
+  const { next } = await refreshLists({ active: true });
   const settings = await getSettings();
   await applyRules(await getBlocklist(), settings);
   if (next) await checkPolicyChanges(next);
@@ -338,7 +338,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
 
     case "pageReport": {
       if (tabId === undefined || sender.frameId !== 0) return false;
-      if (isReadingTab(tabId)) return false; // a tab Shield opened to read a policy
+      if (isReadingTab(tabId)) return false; // a tab Halo opened to read a policy
       const settings = await getSettings();
       const report: PageReport = { ...msg.report, site: siteOf(sender.tab?.url ?? msg.report.site) };
       const st = await tabState(tabId);
@@ -358,7 +358,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       const swan = await startSwan(tabId, site, settings, url);
       const list = await reviewedList();
       if (list && lookupSite(list.sites, site)) {
-        // members: the reviewed list wins
+        // the reviewed list wins
         const st = await tabState(tabId);
         st.verdict = await verdictFor(site);
         await evaluateTab(tabId, st, settings, !swan);
@@ -404,7 +404,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       if (!settings.policyVerdicts || !settings.autoScan) return false;
       const site = siteOf(sender.tab?.url ?? msg.site);
       const list = await reviewedList();
-      if (list && lookupSite(list.sites, site)) return true; // members: the reviewed list wins
+      if (list && lookupSite(list.sites, site)) return true; // the reviewed list wins
       // Only accept clauses from the page the tab is actually on.
       if ((sender.tab?.url ?? "").split("#")[0] !== msg.url) return false;
       await mergeRendered(site, msg);
@@ -461,7 +461,12 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
     case "settingsChanged":
       return true;
 
-    // ---- human check. Only Shield's own pages may change settings or save a passkey.
+    // ---- human check. Only Halo's own pages may change settings or save a passkey.
+    case "syncAccess":
+      if (sender.tab) return false; // only Halo's own pages
+      await syncPageWatch();
+      return true;
+
     case "updateSettings": {
       if (!fromOwnPage(sender)) return { ok: false };
       // Pro comes from the Sanity account (licence.ts), never from a settings page.
@@ -481,7 +486,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       return true;
     case "xpArticle":
     case "xpClaim": {
-      // Only Shield's script on Sanity's own site asks about reading XP.
+      // Only Halo's script on Sanity's own site asks about reading XP.
       const tabId = sender.tab?.id;
       if (!fromSanity(sender) || tabId === undefined) return undefined;
       if (msg.type === "xpArticle") {
@@ -542,7 +547,7 @@ async function showXpBadge(tabId: number): Promise<void> {
 }
 chrome.tabs.onRemoved.addListener((tabId) => xpBadges.delete(tabId));
 
-/** Messages from Shield's own pages (popup, settings, confirm), not from scripts running inside websites. */
+/** Messages from Halo's own pages (popup, settings, confirm), not from scripts running inside websites. */
 function fromOwnPage(sender: chrome.runtime.MessageSender): boolean {
   return !sender.tab?.url?.startsWith("http") && (sender.url ?? "").startsWith(chrome.runtime.getURL(""));
 }
@@ -551,7 +556,7 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
   // Only this extension's own scripts and pages may talk to the worker.
   if (sender.id !== chrome.runtime.id) return false;
   handle(msg, sender).then(sendResponse, (e) => {
-    console.warn("[Sanity Shield]", e);
+    console.warn("[Sanity Halo]", e);
     void recordError(`background:${(msg as Message)?.type ?? "?"}`, e);
     sendResponse(undefined);
   });

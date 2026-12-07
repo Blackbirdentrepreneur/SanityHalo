@@ -64,7 +64,7 @@ function Confirm() {
     <main className="stack" style={{ padding: 24, gap: 16 }}>
       <div className="row" style={{ gap: 10 }}>
         <Mark size={28} />
-        <strong style={{ fontSize: 17 }}>Sanity Shield</strong>
+        <strong style={{ fontSize: 17 }}>Sanity Halo</strong>
       </div>
       <h1 style={{ fontSize: 22, margin: 0 }}>Confirm it's you</h1>
       {phase === "expired" ? (

@@ -118,7 +118,7 @@ export function setTheme(t: ThemeSetting | undefined): void {
 
 function root(): ShadowRoot {
   if (shadow && host?.isConnected) return shadow;
-  host = document.createElement("sanity-shield-ui");
+  host = document.createElement("sanity-halo-ui");
   shadow = host.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = CSS;
@@ -223,7 +223,7 @@ export function showDialog<T extends string>(opts: {
 
 let badgeTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Small pill that explains what Shield just did, then fades. */
+/** Small pill that explains what Halo just did, then fades. */
 export function showBadge(text: string, ms = 4500): void {
   const c = container();
   c.querySelector(".badge")?.remove();
@@ -292,14 +292,14 @@ export function showBar(opts: { title: string; chips?: BarChip[]; text?: string;
 let peekStarted = 0;
 let peekTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** The small swan at the top right with jumping dots while Shield reads the site's policy. */
+/** The small swan at the top right with jumping dots while Halo reads the site's policy. */
 export function showPeekLoading(onClick: () => void): void {
   const c = container();
   if (c.querySelector(".bar")) return;
   c.querySelector(".peek")?.remove();
   const p = el("button", "peek");
   p.type = "button";
-  p.setAttribute("aria-label", "Shield is reading this site's policy");
+  p.setAttribute("aria-label", "Halo is reading this site's policy");
   p.append(markWithStatus(30, "loading"));
   p.addEventListener("click", onClick);
   c.append(p);

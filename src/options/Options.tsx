@@ -1,3 +1,4 @@
+import { POLICY_ALERTS_ENABLED } from "../shared/config";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AI_SITES } from "../content/ai-sites";
 import { docxToText } from "../files/docx";
@@ -6,14 +7,14 @@ import { siteOf } from "../shared/settings";
 import { KEYS, set, type PolicyAlert } from "../shared/storage";
 import type { DetectorGroup, ManuscriptRecord, Mode, Settings, Stats } from "../shared/types";
 import { AllSitesCard, formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useAllSites, useSettings, useStored, useTheme } from "../ui/components";
-import { ALL_SITES } from "../shared/access";
+import { removeAllSites } from "../shared/access";
 import { b64url } from "../shared/human";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
 
 type Section = "welcome" | "protection" | "manuscripts" | "words" | "sites" | "blocking" | "policies" | "alerts" | "appearance" | "plan" | "privacy";
 
-const NAV: { id: Section; label: string; member?: boolean }[] = [
+const ALL_NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "protection", label: "Protection" },
   { id: "manuscripts", label: "Manuscripts" },
   { id: "words", label: "Private words" },
@@ -25,6 +26,7 @@ const NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "plan", label: "Sanity account" },
   { id: "privacy", label: "Privacy" },
 ];
+const NAV = ALL_NAV.filter((n) => POLICY_ALERTS_ENABLED || n.id !== "alerts");
 
 function useHash(): [Section, (s: Section) => void] {
   const read = () => (location.hash.slice(1) || "protection") as Section;
@@ -66,7 +68,7 @@ function MemberGate({ settings, children, text }: { settings: Settings; children
 
 function Welcome() {
   return (
-    <Page kicker="Welcome" title="Welcome to Sanity Shield" intro="Shield stops what you type from reaching AI without your say-so.">
+    <Page kicker="Welcome" title="Welcome to Sanity Halo" intro="Halo stops what you type from reaching AI without your say-so.">
       <div className="card hdr stack" style={{ border: 0, padding: 22 }}>
         <p>
           <strong>On AI chat sites</strong> it warns before personal data, card numbers, passwords, API keys or your manuscript are pasted, sent or uploaded.
@@ -83,7 +85,7 @@ function Welcome() {
             Protect a manuscript
           </a>
           <a className="btn btn-outline" href="#protection">
-            Choose how Shield responds
+            Choose how Halo responds
           </a>
         </div>
       </div>
@@ -95,14 +97,14 @@ function Welcome() {
 function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const group = (g: DetectorGroup, v: boolean) => update({ groups: { ...s.groups, [g]: v } });
   return (
-    <Page title="Protection" intro={`Shield watches these AI sites: ${AI_SITES.map((a) => a.name).join(", ")}.`}>
+    <Page title="Protection" intro={`Halo watches these AI sites: ${AI_SITES.map((a) => a.name).join(", ")}.`}>
       <section className="card stack">
-        <h2>When Shield finds something</h2>
+        <h2>When Halo finds something</h2>
         <Segmented label="Default mode" value={s.mode} options={MODE_OPTIONS} onChange={(m) => update({ mode: m })} />
         <p className="small muted">{MODE_HELP[s.mode]}</p>
       </section>
       <section className="card">
-        <h2 style={{ marginBottom: 10 }}>What Shield looks for</h2>
+        <h2 style={{ marginBottom: 10 }}>What Halo looks for</h2>
         <Setting label="Personal data" help="Email addresses, phone numbers and postal addresses.">
           <Switch label="Personal data" checked={s.groups.personal} onChange={(v) => group("personal", v)} />
         </Setting>
@@ -148,7 +150,7 @@ function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>)
 }
 
 /**
- * "Ask for Touch ID". Chrome: turning it on makes a passkey for Shield (kept by Chrome or iCloud Keychain
+ * "Ask for Touch ID". Chrome: turning it on makes a passkey for Halo (kept by Chrome or iCloud Keychain
  * behind Touch ID) and saves its public key. Safari: the Mac app asks macOS, so there's nothing to set up.
  */
 function HumanCheck({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
@@ -167,12 +169,12 @@ function HumanCheck({ s, update }: { s: Settings; update: (p: Partial<Settings>)
         return;
       }
       if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.())) {
-        throw new Error("This Mac has no Touch ID that Chrome can use, so Shield can't ask for it.");
+        throw new Error("This Mac has no Touch ID that Chrome can use, so Halo can't ask for it.");
       }
       const cred = (await navigator.credentials.create({
         publicKey: {
-          rp: { name: "Shield" },
-          user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "Shield", displayName: "Shield" },
+          rp: { name: "Halo" },
+          user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "Halo", displayName: "Halo" },
           challenge: crypto.getRandomValues(new Uint8Array(32)),
           pubKeyCredParams: [
             { type: "public-key", alg: -7 },
@@ -271,7 +273,7 @@ function Manuscripts({ s }: { s: Settings }) {
   return (
     <Page
       title="Manuscripts"
-      intro="Register a manuscript once, and Shield flags you when you paste chunks of it into an AI site. Shield stores fingerprints of the text (hashes of every 8-word passage), never the text itself."
+      intro="Register a manuscript once, and Halo flags you when you paste chunks of it into an AI site. Halo stores fingerprints of the text (hashes of every 8-word passage), never the text itself."
     >
       <section className="card stack">
         <h2>Add a manuscript</h2>
@@ -341,7 +343,7 @@ function Manuscripts({ s }: { s: Settings }) {
         )}
       </section>
       <p className="small muted">
-        Limits: a reworded passage won't match, and short quotes under about 8 words won't match. Shield needs 3 or more matching passages to flag a
+        Limits: a reworded passage won't match, and short quotes under about 8 words won't match. Halo needs 3 or more matching passages to flag a
         paste. Hashes can't be turned back into the book.
       </p>
     </Page>
@@ -350,7 +352,7 @@ function Manuscripts({ s }: { s: Settings }) {
 
 function Appearance({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   return (
-    <Page title="Appearance" intro="Shield follows your computer's light or dark mode unless you choose one here. In dark mode, the header and the page bar turn white so they stand out.">
+    <Page title="Appearance" intro="Halo follows your computer's light or dark mode unless you choose one here. In dark mode, the header and the page bar turn white so they stand out.">
       <section className="card">
         <Setting label="Theme">
           <Segmented
@@ -429,7 +431,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
     void update({ siteRules: { ...s.siteRules, [site]: { ...r, skipGroups: [...skip] } } });
   };
   return (
-    <Page title="Site rules" intro="Use a different mode on one site, and choose exactly what Shield checks there.">
+    <Page title="Site rules" intro="Use a different mode on one site, and choose exactly what Halo checks there.">
       <section className="card stack">
         <h2>Mode per site</h2>
         <div className="row wrap">
@@ -489,7 +491,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
                         checked={!!s.siteRules[site]?.off}
                         onChange={(e) => void update({ siteRules: { ...s.siteRules, [site]: { ...(s.siteRules[site] ?? {}), off: e.target.checked } } })}
                       />
-                      Turn Shield off here
+                      Turn Halo off here
                     </label>
                   </div>
                 )}
@@ -505,7 +507,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
             <input type="text" placeholder="chat.mistral.ai" value={extra} onChange={(e) => setExtra(e.target.value)} aria-label="AI site" />
             <button className="btn btn-outline" disabled={!extra.trim()} onClick={() => {
                 const site = siteOf(extra.trim());
-                // Shield needs access to a site to check what you send there; the browser asks once.
+                // Halo needs access to a site to check what you send there; the browser asks once.
                 void chrome.permissions
                   .request({ origins: [`https://${site}/*`, `https://*.${site}/*`] })
                   .catch(() => false)
@@ -538,16 +540,16 @@ function Blocking({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
   return (
     <Page
       title="Hidden AI scripts"
-      intro="Many ordinary sites load AI chat widgets and session-recording scripts that can read what you type before you press submit. Shield stops known ones from loading."
+      intro="Many ordinary sites load AI chat widgets and session-recording scripts that can read what you type before you press submit. Halo stops known ones from loading."
     >
       <section className="card">
-        <Setting label="Block known AI chat and recording services" help="Uses Chrome's built-in blocking rules, so Shield never sees the blocked requests.">
+        <Setting label="Block known AI chat and recording services" help="Uses Chrome's built-in blocking rules, so Halo never sees the blocked requests.">
           <Switch label="Block known AI chat and recording services" checked={s.scriptBlocking} onChange={(v) => update({ scriptBlocking: v })} />
         </Setting>
       </section>
       <section className="card stack">
         <h2>Allowed on these sites</h2>
-        <p className="small muted">Need a site's support chat? Allow it from the Shield button on that site. It stays blocked everywhere else.</p>
+        <p className="small muted">Need a site's support chat? Allow it from the Halo button on that site. It stays blocked everywhere else.</p>
         {entries.length === 0 ? (
           <p className="empty">Nothing allowed yet.</p>
         ) : (
@@ -598,14 +600,14 @@ function OtherExtensions() {
     <section className="card stack">
       <h2>Other extensions</h2>
       <p className="small muted">
-        Shield can't stop another installed extension from reading the page. It can show you which ones are able to read every site, so you can decide.
+        Halo can't stop another installed extension from reading the page. It can show you which ones are able to read every site, so you can decide.
       </p>
       {list === null ? (
         <div>
           <button className="btn btn-outline" onClick={() => void check()}>
             Check my extensions
           </button>
-          {denied && <p className="small muted" style={{ marginTop: 6 }}>Shield needs your OK to list extensions. Nothing was checked.</p>}
+          {denied && <p className="small muted" style={{ marginTop: 6 }}>Halo needs your OK to list extensions. Nothing was checked.</p>}
         </div>
       ) : list.length === 0 ? (
         <p className="empty">No other extensions can read every site.</p>
@@ -630,8 +632,8 @@ function AllSitesStatus() {
   if (!has) return <AllSitesCard title="Check the sites you visit" />;
   return (
     <section className="card">
-      <Setting label="Turned on for all sites" help="Shield can read the sites you visit, so it can check their policies and hidden AI widgets. Every check runs on this device.">
-        <button className="btn btn-outline btn-sm" onClick={() => void chrome.permissions.remove({ origins: ALL_SITES }).catch(() => {})}>
+      <Setting label="Turned on for all sites" help="Halo can read the sites you visit, so it can check their policies and hidden AI widgets. Every check runs on this device.">
+        <button className="btn btn-outline btn-sm" onClick={() => void removeAllSites()}>
           Turn off
         </button>
       </Setting>
@@ -643,25 +645,25 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
   return (
     <Page
       title="Policy verdicts"
-      intro="Shield reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
+      intro="Halo reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
     >
       <AllSitesStatus />
       <section className="card">
-        <Setting label="Show policy verdicts" help="Shield reads each site's terms and privacy policy and tells you what they say about AI. Sanity Pro also gets human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit.">
+        <Setting label="Show policy verdicts" help="Halo reads each site's terms and privacy policy and tells you what they say about AI. Popular sites also get human-reviewed verdicts, from a list that keeps growing and is downloaded whole, so nobody learns which sites you visit.">
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />
         </Setting>
-        <Setting label="Auto-check sites" help="For every site you visit (Sanity Pro: every site not on the reviewed list), Shield opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
+        <Setting label="Auto-check sites" help="For every site you visit that isn't on the reviewed list, Halo opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
           <Switch label="Auto-check other sites" checked={s.autoScan} disabled={!s.policyVerdicts} onChange={(v) => update({ autoScan: v })} />
         </Setting>
         <Setting
           label="Read policies that need the browser"
-          help="Some policies only appear after the page's scripts run. When Shield can't read one in the background, it opens it in a tab next to yours for a few seconds, reads it on this device, closes it and tells you what it found. The site sees an ordinary visit to its policy page."
+          help="Some policies only appear after the page's scripts run. When Halo can't read one in the background, it opens it in a tab next to yours for a few seconds, reads it on this device, closes it and tells you what it found. The site sees an ordinary visit to its policy page."
         >
           <Switch label="Read policies that need the browser" checked={s.openPolicyTabs} disabled={!s.policyVerdicts || !s.autoScan} onChange={(v) => update({ openPolicyTabs: v })} />
         </Setting>
-        <Setting label="Show the shield when you open a site" help="A small shield appears at the top right while Shield reads the site's policy, then shows a green check (no AI found) or a red cross (AI found), and opens into a short summary. Once per site you open in a tab, not on every page.">
+        <Setting label="Show Halo when you open a site" help="A small Halo badge appears at the top right while Halo reads the site's policy, then shows a green check (no AI found) or a red cross (AI found), and opens into a short summary. Once per site you open in a tab, not on every page.">
           <Segmented
-            label="Show the shield when you open a site"
+            label="Show Halo when you open a site"
             value={s.pagePeek}
             options={[
               { value: "always", label: "Every site" },
@@ -675,7 +677,7 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
           <Switch label="Says vs does notice" checked={s.saysVsDoesNotice} disabled={!s.policyVerdicts} onChange={(v) => update({ saysVsDoesNotice: v })} />
         </Setting>
       </section>
-      <p className="notice-legal">Verdicts report what a policy says. They aren't legal advice, and Shield never calls a site “safe”: silence isn't a guarantee.</p>
+      <p className="notice-legal">Verdicts report what a policy says. They aren't legal advice, and Halo never calls a site “safe”: silence isn't a guarantee.</p>
     </Page>
   );
 }
@@ -687,10 +689,10 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
     if (alerts.some((a) => !a.seen)) void set(KEYS.alerts, alerts.map((a) => ({ ...a, seen: true })));
   }, [alerts]);
   return (
-    <Page title="Policy alerts" intro="When a reviewed site you've visited changes its policy, Shield tells you and shows the new clauses.">
+    <Page title="Policy alerts" intro="When a reviewed site you've visited changes its policy, Halo tells you and shows the new clauses.">
       <MemberGate settings={s} text="Policy change alerts come with Sanity Pro: when a site on the human-reviewed list changes its policy, you're told what changed.">
         <section className="card">
-          <Setting label="Alert me about policy changes" help={`Shield keeps the list of reviewed sites you've visited on this device only (${Object.keys(visited).length} so far). It never leaves.`}>
+          <Setting label="Alert me about policy changes" help={`Halo keeps the list of reviewed sites you've visited on this device only (${Object.keys(visited).length} so far). It never leaves.`}>
             <Switch label="Alert me about policy changes" checked={s.changeAlerts} onChange={(v) => update({ changeAlerts: v })} />
           </Setting>
           <div className="row" style={{ justifyContent: "flex-end" }}>
@@ -753,7 +755,7 @@ function SanityAccount({ pro }: { pro: boolean }) {
   if (!status.configured) {
     return (
       <section className="card">
-        <p className="small muted">This build of Shield isn't connected to Sanity yet, so it can't check a Pro plan.</p>
+        <p className="small muted">This build of Halo isn't connected to Sanity yet, so it can't show your reading XP.</p>
       </section>
     );
   }
@@ -773,7 +775,7 @@ function SanityAccount({ pro }: { pro: boolean }) {
         </div>
         {status.problem && <p className="small" style={{ color: "var(--red-ink)", fontWeight: 800 }}>{status.problem}</p>}
         <p className="small muted">
-          Your password goes only to Sanity's sign-in, once. Shield then keeps a session on this device and asks Sanity for your plan about once a
+          Your password goes only to Sanity's sign-in, once. Halo then keeps a session on this device and asks Sanity for your reading XP about once a
           day: never anything you type, never the sites you visit.
         </p>
       </section>
@@ -785,17 +787,12 @@ function SanityAccount({ pro }: { pro: boolean }) {
         <div>
           <h2>Signed in as {status.email}</h2>
           <p className="small muted">
-            {pro ? "Sanity Pro: the reviewed list and policy alerts are on." : "Sanity Free"}
+            {pro ? "Sanity Pro" : "Sanity Free"}
             {status.checkedAt ? ` · checked ${formatDate(new Date(status.checkedAt).toISOString())}` : ""}
           </p>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          {!pro && (
-            <a className="btn btn-primary btn-sm" href="https://sanityquery.com/pricing" target="_blank" rel="noreferrer">
-              Get Sanity Pro
-            </a>
-          )}
-          <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => void refresh()}>
+                    <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => void refresh()}>
             {busy ? "Checking…" : "Check again"}
           </button>
           <button className="btn btn-link small" onClick={() => void signOut()}>
@@ -825,56 +822,27 @@ function SanityAccount({ pro }: { pro: boolean }) {
 
 function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
-  const rows: [string, string, string][] = [
-    ["Checks for personal, financial and secret data when you type, paste or upload on AI sites", "Yes", "Yes"],
-    ["Manuscript protection, as many manuscripts as you like", "Yes", "Yes"],
-    ["Warn, block and redact modes, site rules and private words", "Yes", "Yes"],
-    ["Blocking hidden AI chat and recording scripts, and the per-site report", "Yes", "Yes"],
-    ["Automatic policy reading on every site you visit, with quotes", "Yes", "Yes"],
-    ["Human-reviewed verdicts for the most-used sites", "No", "Yes"],
-    ["Alerts when a reviewed site changes its policy", "No", "Yes"],
-  ];
   const months = Object.entries(stats.months).sort().reverse().slice(0, 6);
   return (
     <Page
       title="Sanity account"
-      intro="Sign in with your Sanity account to see your reading XP here. Everything that protects you on this device is free; if you're on Sanity Pro, Shield also adds the human-reviewed policy list and policy change alerts."
+      intro="Everything in Halo is free, including the human-reviewed policy list. Sign in with your Sanity account to see your reading XP here."
     >
       <SanityAccount pro={s.member} />
       <section className="card">
         <Setting
           label="Show reading XP on Sanity's blog"
-          help="On articles that earn XP, a small card shows how close you are (a minute of reading, 60% of the article) and then the XP you earned. Needs your Sanity account signed in here. Shield sends Sanity only the article's address."
+          help="On articles that earn XP, a small card shows how close you are (a minute of reading, 60% of the article) and then the XP you earned. Needs your Sanity account signed in here. Halo sends Sanity only the article's address."
         >
           <Switch label="Show reading XP on Sanity's blog" checked={s.readingXp} onChange={(v) => update({ readingXp: v })} />
         </Setting>
       </section>
-      <section className="card">
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
-          <thead>
-            <tr style={{ textAlign: "left" }}>
-              <th style={{ padding: "6px 0" }}>What you get</th>
-              <th style={{ paddingRight: 16 }}>Free</th>
-              <th>Pro</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([f, a, b]) => (
-              <tr key={f} style={{ borderTop: "1px solid var(--line-soft)" }}>
-                <td style={{ padding: "8px 12px 8px 0" }}>{f}</td>
-                <td>{a}</td>
-                <td>{b}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
       <p className="small muted">
-        Shield is open source. Developers can build it themselves for free; the official version in the Chrome Web Store is the one we sign and keep
+        Halo is open source. Developers can build it themselves for free; the official version in the Chrome Web Store is the one we sign and keep
         updated.
       </p>
       <section className="card stack">
-        <h2>Shield caught</h2>
+        <h2>Halo caught</h2>
         {months.length === 0 ? (
           <p className="empty">Nothing yet this month.</p>
         ) : (
@@ -897,7 +865,7 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
             })}
           </ul>
         )}
-        <p className="small muted">Counted on this device only. Shield sends no usage stats.</p>
+        <p className="small muted">Counted on this device only. Halo sends no usage stats.</p>
       </section>
     </Page>
   );
@@ -919,7 +887,7 @@ function Diagnostics() {
       <div className="row between wrap">
         <div>
           <h2>Diagnostic report</h2>
-          <p className="small muted">For bug reports. You see exactly what's in it before you share it. Shield never sends it anywhere.</p>
+          <p className="small muted">For bug reports. You see exactly what's in it before you share it. Halo never sends it anywhere.</p>
         </div>
         <div className="row">
           {!report && (
@@ -941,26 +909,26 @@ function Privacy() {
   const updated = useStored<string | undefined>(KEYS.listsUpdatedAt, undefined);
   const [busy, setBusy] = useState(false);
   return (
-    <Page title="Privacy" intro="Shield's promise: nothing you type ever leaves your device. Here is everything it does on the network.">
+    <Page title="Privacy" intro="Halo's promise: nothing you type ever leaves your device. Here is everything it does on the network.">
       <section className="card stack">
         <p>
           <strong>Typing side: no network at all.</strong> The scripts that read text fields make zero requests. Every check (patterns, checksums,
           file reading) runs on this device.
         </p>
         <p>
-          <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and, for Sanity Pro, the reviewed policy list. Both
-          are downloaded whole, so nobody learns which sites you visit. If you sign in with your Sanity account, the worker also asks Sanity for your
-          plan about once a day: that carries only your account session.
+          <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and the reviewed policy list. Both are downloaded
+          whole, so nobody learns which sites you visit. If you sign in with your Sanity account, the worker also asks Sanity for your reading XP
+          about once a day: that carries only your account session.
         </p>
         <p>
-          <strong>Auto-check:</strong> for each site you visit (Sanity Pro: each site not on the reviewed list), Shield opens that site's own policy pages, without your cookies. You're
+          <strong>Auto-check:</strong> for each site you visit that isn't on the reviewed list, Halo opens that site's own policy pages, without your cookies. You're
           already on that site, so this tells it nothing new.
         </p>
         <p>
           <strong>No telemetry.</strong> No usage stats, no AI anywhere. Monthly stats are counted on this device.
         </p>
         <p className="small muted">
-          Shield can't stop another installed extension from reading a page, and it can't follow text once a site's server has it.
+          Halo can't stop another installed extension from reading a page, and it can't follow text once a site's server has it.
         </p>
       </section>
       <section className="card row between">
@@ -1008,13 +976,12 @@ export function Options() {
       <nav aria-label="Settings sections" className="hdr side">
         <a href="#welcome" className="row brand">
           <Mark size={30} inv />
-          <span>Shield</span>
-          {s.member && <span className="pill pro">Pro</span>}
+          <span>Halo</span>
         </a>
         {NAV.map((n) => (
           <a key={n.id} href={`#${n.id}`} className="nav-item" aria-current={section === n.id ? "page" : undefined}>
             {n.label}
-            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.member && !s.member ? <span className="nav-pro">Pro</span> : null}
+            {POLICY_ALERTS_ENABLED && n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : null}
           </a>
         ))}
         <p className="muted small side-foot">
@@ -1023,7 +990,7 @@ export function Options() {
           Version {chrome.runtime.getManifest().version}
         </p>
       </nav>
-      <main className="shell-main">{body[section] ?? body.protection}</main>
+      <main className="shell-main">{(POLICY_ALERTS_ENABLED || section !== "alerts" ? body[section] : null) ?? body.protection}</main>
     </div>
   );
 }

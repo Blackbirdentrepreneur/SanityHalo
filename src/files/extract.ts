@@ -1,4 +1,4 @@
-// Turns a file someone is about to upload into text, on the device, so Shield can check it with the
+// Turns a file someone is about to upload into text, on the device, so Halo can check it with the
 // same rules as typed text. Nothing is uploaded or kept: the text lives only for the check.
 import { decodeXmlEntities, docxToText, textFromDocumentXml } from "./docx";
 import { pdfToText } from "./pdf";

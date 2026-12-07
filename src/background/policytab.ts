@@ -1,6 +1,6 @@
-// Backup for policies Shield can't read in the background (the policy only appears after the page's
-// scripts run, or the site refuses a cookie-less fetch). Shield opens the policy in a background tab next
-// to the one you're on, page-watch reads it as drawn, Shield closes the tab and tells you what it found.
+// Backup for policies Halo can't read in the background (the policy only appears after the page's
+// scripts run, or the site refuses a cookie-less fetch). Halo opens the policy in a background tab next
+// to the one you're on, page-watch reads it as drawn, Halo closes the tab and tells you what it found.
 // This is the same as you opening the policy yourself: the site sees an ordinary visit to its policy page.
 import { get, set } from "../shared/storage";
 import type { SiteVerdict } from "../shared/types";
@@ -14,7 +14,7 @@ interface Waiter {
   timer: ReturnType<typeof setTimeout>;
 }
 
-/** Tabs Shield opened to read a policy, so other handlers can ignore them. */
+/** Tabs Halo opened to read a policy, so other handlers can ignore them. */
 const readingTabs = new Map<number, Waiter>();
 const sitesInProgress = new Set<string>();
 const ATTEMPTS_KEY = "policyTabAttempts"; // site -> last attempt time, kept so a worker restart can't reopen tabs
@@ -71,7 +71,7 @@ async function readOne(url: string, origin: chrome.tabs.Tab): Promise<boolean> {
 
 /**
  * Read a site's policy pages in background tabs, one at a time. Returns true if any page was read.
- * Runs at most once per site per week, and never for a tab Shield itself opened.
+ * Runs at most once per site per week, and never for a tab Halo itself opened.
  */
 export async function readPoliciesInTabs(site: string, originTabId: number, verdict: SiteVerdict): Promise<boolean> {
   if (sitesInProgress.has(site) || isReadingTab(originTabId)) return false;

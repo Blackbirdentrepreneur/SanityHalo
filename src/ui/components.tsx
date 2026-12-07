@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { KEYS, getSettings } from "../shared/storage";
-import { hasAllSites, requestAllSites } from "../shared/access";
+import { hasAllSites, IS_SAFARI, requestAllSites } from "../shared/access";
 import type { Mode, Settings } from "../shared/types";
 
 /** The shield with its halo. `inv` colors it for the dark header (white in dark mode). */
@@ -99,11 +99,17 @@ export function useSettings(): [Settings | null, (patch: Partial<Settings>) => P
   return [s, update];
 }
 
-/** Whether Shield may read every site (null while checking), and a function to ask. Call `ask` from a click. */
+/** Whether Halo may read every site (null while checking), and a function to ask. Call `ask` from a click. */
 export function useAllSites(): [boolean | null, () => Promise<boolean>] {
   const [has, setHas] = useState<boolean | null>(null);
   useEffect(() => {
-    const check = () => void hasAllSites().then(setHas);
+    const check = () =>
+      void hasAllSites().then((v) => {
+        setHas(v);
+        // Safari can grant access from its own settings without telling the extension: make sure the
+        // background is reading all sites when it turns out it may.
+        if (v && IS_SAFARI) void chrome.runtime.sendMessage({ type: "syncAccess" }).catch(() => {});
+      });
     check();
     chrome.permissions.onAdded.addListener(check);
     chrome.permissions.onRemoved.addListener(check);
@@ -129,7 +135,7 @@ export function AllSitesCard({ title = "See what this site does with AI" }: { ti
     <section className="card stack" style={{ gap: 10 }} aria-label="Turn on for all sites">
       <h3>{title}</h3>
       <p className="small muted">
-        Shield can tell you whether a site's policy lets your data train AI, and which hidden AI widgets a page loads. To do that it needs to read
+        Halo can tell you whether a site's policy lets your data train AI, and which hidden AI widgets a page loads. To do that it needs to read
         the sites you visit, so your browser will warn that it can read every page. Every check runs on this device, and nothing is sent anywhere.
       </p>
       <div>
@@ -137,7 +143,15 @@ export function AllSitesCard({ title = "See what this site does with AI" }: { ti
           Turn on for all sites
         </button>
       </div>
-      {refused && <p className="small muted">Not turned on. You can do it any time from here or in Settings.</p>}
+      {refused &&
+        (IS_SAFARI ? (
+          <p className="small muted">
+            Safari didn’t turn it on from here. You can do it in Safari instead: <strong>Safari → Settings → Extensions → Sanity Halo → Edit Websites…</strong>,
+            then set <strong>Other Websites</strong> to <strong>Allow</strong>. Halo picks it up the next time you open it.
+          </p>
+        ) : (
+          <p className="small muted">Not turned on. You can do it any time from here or in Settings.</p>
+        ))}
     </section>
   );
 }
